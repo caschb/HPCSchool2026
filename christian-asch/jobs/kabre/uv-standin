@@ -1,0 +1,20 @@
+#!/bin/bash
+# Stand-in for uv on Kabré course accounts that have no uv environment. The
+# lessons say `uv run <command>`; here <command> runs in the site Python4HPC
+# environment, with the course package and tools installed in the user site by
+# jobs/kabre/setup-ondemand.sh, which installs this file as ~/.local/bin/uv.
+set -eu
+if [ "${1:-}" != run ]; then
+    echo "uv stand-in: only 'uv run <command>' works here (uv itself is not installed)" >&2
+    exit 2
+fi
+shift
+# Drop uv's own options, including the ones that take a value.
+while [ $# -gt 0 ] && [ "${1#--}" != "$1" ]; do
+    case "$1" in --project | --python | --with | --group | --directory) shift ;; esac
+    shift
+done
+[ "$(type -t module)" = function ] || source /etc/profile.d/modules.sh
+module load mamba/Python4HPC
+export PATH="$HOME/.local/bin:$PATH"
+exec "$@"

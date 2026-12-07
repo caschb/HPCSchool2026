@@ -1,0 +1,19 @@
+.venv/
+uv.lock
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+datasets/generated/
+results/
+cache/
+*.egg-info/
+/site/_build/
+slurm-*.out
+__marimo__/
+# written by the CUDA cuFile library when RAPIDS starts
+cufile.log
+/dist/
+.colab/
+.colab-ready

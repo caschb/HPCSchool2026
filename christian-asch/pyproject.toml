@@ -1,0 +1,94 @@
+# The shared `course-hpc` package of these sessions, and the one list of what
+# the lessons need. On Kabré and Google Colab it is installed with pip on top
+# of the Python the site provides, with the `sessions` extra
+# (jobs/kabre/setup-ondemand.sh, scripts/setup-colab.sh). On your own machine,
+# `uv sync --extra sessions --extra local` builds a complete environment
+# (README, option C).
+
+[project]
+name = "course-hpc"
+version = "0.1.0"
+description = "Shared algorithms, references, and measurement helpers for the Python HPC and AI course"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Christian Asch", email = "casch@cenat.ac.cr" }]
+requires-python = ">=3.11"
+dependencies = ["numpy>=2.0"]
+
+[project.optional-dependencies]
+# What the lessons need on top of a Python that the site provides: Kabré's
+# mamba/Python4HPC or Google Colab's runtime. Both already have NumPy, SciPy,
+# Numba, Matplotlib, CuPy, and a JAX built for their GPUs, so JAX is named
+# without its CUDA extra: asking for it would download a second CUDA runtime
+# (about 3 GB) into a 10 GB home directory.
+sessions = [
+    "pytest>=8.3",
+    "polars>=1.20",
+    "pandas>=2.2",
+    "pyarrow>=18",
+    "dask[distributed]>=2025.1",
+    "dask-jobqueue>=0.9",
+    "seaborn>=0.13",
+    "hvplot>=0.11",
+    "holoviews>=1.20",
+    "panel>=1.6",
+    "datashader>=0.17",
+    "jax>=0.5",
+    "optax>=0.2",
+]
+# What Kabré and Colab provide and your own machine may not. Kept apart from
+# `sessions` so that the site installs never replace the site's own builds.
+local = [
+    "numba>=0.61",
+    "scipy>=1.14",
+    "matplotlib>=3.9",
+    "jupyterlab>=4.3",
+    "ipykernel>=6.29",
+    "ipywidgets>=8.1",
+    "line-profiler>=4.2",
+    "ruff>=0.11",
+    "ty>=0.0.1a1",
+]
+# For your own machine with an NVIDIA GPU (Linux). CUDA 12 wheels that bundle
+# the CUDA runtime; only the driver comes from the machine.
+gpu = [
+    "cupy-cuda12x[ctk]>=13.4",
+    "jax[cuda12]>=0.5",
+]
+
+[project.scripts]
+course-hpc = "course_hpc.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.8,<0.13"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+# Exercise starting files are deliberately imperfect, so directory-wide checks
+# skip them. A file named explicitly (`uv run ruff check units/x/exercises/f.py`)
+# is still checked, which is how learners use Ruff on their own work.
+extend-exclude = ["units/*/exercises", "*.ipynb"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "NPY", "SIM", "RUF"]
+ignore = ["E501"]
+
+[tool.ty.environment]
+python-version = "3.12"
+
+[tool.ty.src]
+include = ["src", "tests", "units"]
+# Accelerator code needs CuPy or JAX to be type-checked, so it is left out.
+exclude = ["units/*/exercises/**", "**/*.ipynb", "src/course_hpc/gpu.py", "src/course_hpc/heat_jax.py", "units/03-gpu-concepts/**", "units/04-jax-basics/**", "units/05-jax-autodiff/**"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "units"]
+addopts = ["--import-mode=importlib", "-ra"]
+markers = [
+    "gpu: needs an NVIDIA GPU and the gpu environment",
+    "slow: takes more than a few seconds",
+]
+filterwarnings = ["ignore::DeprecationWarning:holoviews.*"]

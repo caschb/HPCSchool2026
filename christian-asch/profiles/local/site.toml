@@ -1,0 +1,14 @@
+# Any laptop or workstation. Lessons marked "cpu" run here with small inputs.
+[site]
+name = "local"
+description = "Learner's own machine"
+
+[paths]
+# {repo} is the course checkout; generated data stays out of version control.
+data = "{repo}/datasets/generated"
+scratch = "{repo}/datasets/generated/scratch"
+results = "{repo}/results"
+
+[cpu]
+# 0 = use every CPU the process may run on.
+default_threads = 0

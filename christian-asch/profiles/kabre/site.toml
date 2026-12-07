@@ -1,0 +1,43 @@
+# Kabré (CeNAT). Values recorded 2026-10-05.
+[site]
+name = "kabre"
+description = "Kabré cluster, CeNAT"
+validated = "2026-10-05"
+
+[paths]
+# {course_home} is $COURSE_HOME, else this directory: course accounts have a
+# 10 GB home shared by all nodes and no /data. /tmp is node-local.
+data = "{course_home}/datasets/generated"
+scratch = "/tmp/{user}/python-hpc-course"
+results = "{course_home}/results"
+
+[cpu]
+partition = "kura"
+multi_node_partition = "kura-wide"
+max_nodes_multi_node = 4
+cores_per_node = 20
+threads_per_core = 2
+memory_gb_per_node = 251
+# Lessons request 4 physical cores unless they say otherwise.
+default_threads = 4
+
+[gpu]
+partitions = { l40s = "nukwa-l40s", v100 = "nukwa-v100" }
+max_time = "04:00:00"
+# GPUs are not a Slurm GRES here: choosing the partition gives the node's GPU,
+# shared with anyone else on that node.
+gres = false
+
+[mpi]
+modules = ["gcc/12.4.0", "openmpi/4.0.5"]
+launcher = "mpirun --mca orte_keep_fqdn_hostnames 1"
+# Set in jobs/kabre/course-env.sh; without the progress thread inter-node
+# latency was 5 ms instead of 25 us (kura, 10 GbE ens1f0, Open MPI 4.0.5).
+mca = { btl = "self,vader,tcp", btl_tcp_if_include = "ens1f0", btl_tcp_progress_thread = "1" }
+
+[dask]
+# Workers are Slurm jobs on kura started by dask-jobqueue (see course_hpc.dask_site).
+backend = "slurm"
+partition = "kura"
+local_directory = "/tmp/$USER/python-hpc-course/dask"
+job_extra_directives = ["--hint=nomultithread"]
