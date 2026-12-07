@@ -1,6 +1,6 @@
-"""Exercises: compile the heat step with Numba, then parallelise it.
+"""Ejercicios: compilar el paso de calor con Numba y luego paralelizarlo.
 
-Check with:  uv run pytest units/01-cpu-numba --target exercises
+Verifique con:  uv run pytest units/01-cpu-numba --target exercises
 """
 
 import numba
@@ -8,10 +8,10 @@ import numpy as np
 from numba import prange
 
 
-# Exercise 1 (minimum)
-#  a) Compile this function with Numba: add the decorator @numba.njit.
-#  b) Time it (see the notebook), then swap the two loops so the inner loop
-#     runs along the contiguous axis, and time it again. Results must not change.
+# Ejercicio 1 (mínimo)
+#  a) Compile esta función con Numba: agregue el decorador @numba.njit.
+#  b) Mídala (vea el cuaderno), luego intercambie los dos ciclos para que el ciclo interno
+#     recorra el eje contiguo, y mídala de nuevo. Los resultados no deben cambiar.
 def step_numba(u: np.ndarray, out: np.ndarray, r: float) -> None:
     n0, n1 = u.shape
     for j in range(1, n1 - 1):
@@ -21,21 +21,21 @@ def step_numba(u: np.ndarray, out: np.ndarray, r: float) -> None:
             )
 
 
-# Exercise 2 (practice): a parallel step.
-# Copy your finished step_numba here, use @numba.njit(parallel=True), and make
-# the outer loop a prange. Each iteration must write cells no other iteration
-# writes, and read only from `u`.
+# Ejercicio 2 (práctica): un paso paralelo.
+# Copie aquí su step_numba terminado, use @numba.njit(parallel=True) y convierta
+# el ciclo externo en un prange. Cada iteración debe escribir celdas que ninguna otra
+# iteración escribe, y leer solo de `u`.
 def step_numba_parallel(u: np.ndarray, out: np.ndarray, r: float) -> None:
     raise NotImplementedError("exercise 2")
 
 
-# Exercise 3 (practice): a parallel reduction.
-# Return the sum of the interior cells u[1:-1, 1:-1] using a prange loop and a
-# scalar accumulator (`total += ...`); Numba turns that pattern into a safe
-# parallel reduction.
+# Ejercicio 3 (práctica): una reducción paralela.
+# Devuelva la suma de las celdas interiores u[1:-1, 1:-1] con un ciclo prange y un
+# acumulador escalar (`total += ...`); Numba convierte ese patrón en una
+# reducción paralela segura.
 def interior_sum_parallel(u: np.ndarray) -> float:
     raise NotImplementedError("exercise 3")
 
 
-# Keep the import used until you write exercise 2 and 3.
+# Mantiene en uso la importación hasta que usted escriba los ejercicios 2 y 3.
 _ = prange

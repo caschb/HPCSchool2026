@@ -1,20 +1,20 @@
-"""Exercise: a parameter sweep in chunks of tasks.
+"""Ejercicio: un barrido de parámetros en bloques de tareas.
 
-``ensemble_chunk`` (imported) runs a list of ensemble members. Complete:
+``ensemble_chunk`` (importada) ejecuta una lista de miembros del ensamble. Complete:
 
-1. ``chunks``: split a list into consecutive pieces of at most ``size`` items;
-2. ``chunked_sweep``: submit one Dask task per chunk with ``client.submit``,
-   gather the results, and return them as one array **in the order of
-   ``r_values``** (tasks can finish in any order).
+1. ``chunks``: divida una lista en trozos consecutivos de a lo sumo ``size`` elementos;
+2. ``chunked_sweep``: envíe una tarea de Dask por bloque con ``client.submit``,
+   reúna los resultados y devuélvalos como un solo arreglo **en el orden de
+   ``r_values``** (las tareas pueden terminar en cualquier orden).
 
-Check with:  uv run pytest units/06-dask --target exercises
+Verifique con:  uv run pytest units/06-dask --target exercises
 """
 
 import numpy as np
 
-# The task function: total heat after ``steps`` steps for each diffusion number.
-# Workers import it from the installed course package; a function defined in
-# this file could not be imported by a worker in another process.
+# La función de la tarea: calor total después de ``steps`` pasos para cada número de difusión.
+# Los trabajadores la importan del paquete del curso instalado; una función definida en
+# este archivo no podría importarla un trabajador en otro proceso.
 from course_hpc.distributed import ensemble_chunk
 
 

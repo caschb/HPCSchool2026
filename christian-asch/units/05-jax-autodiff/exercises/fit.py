@@ -1,23 +1,24 @@
-"""Exercise: estimate the diffusion coefficient from an observed field by gradient descent.
+"""Ejercicio: estimar el coeficiente de difusión a partir de un campo observado, por descenso de gradiente.
 
-The model is ``course_hpc.heat_jax.run(u0, r, steps)``. The optimiser works
-on an unconstrained number ``theta``; ``r_from_theta`` maps it into the stable
-range ``0 < r < 0.25``, so no optimiser step can make the scheme unstable.
+El modelo es ``course_hpc.heat_jax.run(u0, r, steps)``. El optimizador trabaja
+con un número sin restricciones ``theta``; ``r_from_theta`` lo lleva al rango
+estable ``0 < r < 0.25``, así que ningún paso del optimizador puede volver
+inestable el esquema.
 
-1. ``loss``: mean squared difference between the model field for
-   ``r_from_theta(theta)`` and ``observed``.
-2. ``fit``: start from ``theta0`` and take ``iterations`` steps of the Adam
-   optimiser (``optax.adam(learning_rate)``) using ``jax.grad(loss)``. Adam
-   scales each step by a running estimate of the gradient's size, which
-   matters here: the loss is about 1e-4, and so is its gradient. Return the
-   final ``r`` as a Python float. The pattern:
+1. ``loss``: diferencia cuadrática media entre el campo del modelo para
+   ``r_from_theta(theta)`` y ``observed``.
+2. ``fit``: parta de ``theta0`` y dé ``iterations`` pasos del optimizador Adam
+   (``optax.adam(learning_rate)``) con ``jax.grad(loss)``. Adam escala cada
+   paso con una estimación móvil del tamaño del gradiente, lo cual importa
+   aquí: la pérdida es de alrededor de 1e-4, y su gradiente también. Devuelva
+   el ``r`` final como un float de Python. El patrón:
 
        optimizer = optax.adam(learning_rate)
        state = optimizer.init(theta)
        updates, state = optimizer.update(grad, state)
        theta = optax.apply_updates(theta, updates)
 
-Check with:  uv run pytest units/05-jax-autodiff --target exercises
+Verifique con:  uv run pytest units/05-jax-autodiff --target exercises
 """
 
 import jax

@@ -1,6 +1,6 @@
-# Course plan (route extract)
+# Plan del curso (extracto de una ruta)
 
-This copy of the course repository carries one route,
-[`routes/sessions/kabre-week`](routes/sessions/kabre-week/README.md), with the units it teaches and the
-shared `course-hpc` package. The full plan and lesson library are in the main
-repository (`scripts/extract_route.sh` produced this copy).
+Este directorio contiene una ruta del curso,
+[`routes/sessions/kabre-week`](routes/sessions/kabre-week/README.md), con las
+unidades que enseña y el paquete compartido `course-hpc`. El plan completo y
+la biblioteca de lecciones están en el repositorio principal del curso.

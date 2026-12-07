@@ -1,23 +1,23 @@
-"""Exercise: when does moving a calculation to the GPU pay off?
+"""Ejercicio: ¿cuándo conviene pasar un cálculo a la GPU?
 
-A simulation runs ``steps`` time steps. On the CPU each step takes
-``cpu_step_s``. On the GPU each step takes ``gpu_step_s``, but the grid must
-first be copied to the GPU and the result copied back, which takes
-``transfer_s`` in total, once.
+Una simulación ejecuta ``steps`` pasos de tiempo. En la CPU cada paso toma
+``cpu_step_s``. En la GPU cada paso toma ``gpu_step_s``, pero primero hay que
+copiar la malla a la GPU y luego copiar el resultado de vuelta, lo cual toma
+``transfer_s`` en total, una sola vez.
 
-Check with:  uv run pytest units/03-gpu-concepts --target exercises
+Verifique con:  uv run pytest units/03-gpu-concepts --target exercises
 """
 
 
 def gpu_total_s(steps: int, gpu_step_s: float, transfer_s: float) -> float:
-    """End-to-end GPU time for ``steps`` steps, including both transfers."""
+    """Tiempo de GPU de extremo a extremo para ``steps`` pasos, incluidas ambas transferencias."""
     raise NotImplementedError
 
 
 def break_even_steps(cpu_step_s: float, gpu_step_s: float, transfer_s: float) -> int | None:
-    """Smallest number of steps for which the GPU end to end is strictly faster than the CPU.
+    """Menor cantidad de pasos para la cual la GPU, de extremo a extremo, es estrictamente más rápida que la CPU.
 
-    Return ``None`` if the GPU is never faster (its per-step time is not lower).
-    Return 1 if even one step pays for the transfers.
+    Devuelva ``None`` si la GPU nunca es más rápida (su tiempo por paso no es menor).
+    Devuelva 1 si un solo paso ya paga las transferencias.
     """
     raise NotImplementedError

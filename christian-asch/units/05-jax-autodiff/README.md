@@ -1,38 +1,36 @@
-# Automatic differentiation and a parameter fit
+# Diferenciación automática y el ajuste de un parámetro
 
-Differentiate programs with jax.grad, compare with finite differences, understand the memory cost of reverse mode through a simulation, and fit a diffusion coefficient to a noisy observation with gradients through the solver.
+Diferenciar programas con jax.grad, comparar con diferencias finitas, entender el costo en memoria del modo reverso a través de una simulación y ajustar un coeficiente de difusión a una observación con ruido usando gradientes a través del solucionador.
 
 | | |
 |---|---|
-| Time | 25 min |
-| Environment | `jax` |
-| Hardware | The course jax environment; GPU optional |
-| Status | draft |
-| Exit artifact | A differentiated numerical function checked against finite differences and a recovered diffusion coefficient |
+| Tiempo | 25 min |
+| Hardware | JAX; la GPU es opcional |
+| Producto final | Una función numérica diferenciada y verificada contra diferencias finitas, y un coeficiente de difusión recuperado |
 
-## Outcomes
+## Resultados de aprendizaje
 
-- Compute exact derivatives of numerical programs with jax.grad and check them against finite differences
-- Explain why reverse-mode AD through a time loop costs memory proportional to the number of steps
-- Fit a physical parameter by gradient descent through a simulation, keeping it in its valid range by reparametrisation
+- Calcular derivadas exactas de programas numéricos con jax.grad y verificarlas contra diferencias finitas
+- Explicar por qué la diferenciación automática en modo reverso a través de un ciclo de tiempo cuesta memoria proporcional a la cantidad de pasos
+- Ajustar un parámetro físico por descenso de gradiente a través de una simulación, manteniéndolo en su rango válido mediante una reparametrización
 
-## Prerequisites
+## Requisitos previos
 
-- JAX arrays and jit (bridge note; covered in jax-basics)
+- Arreglos de JAX y jit (nota puente al inicio; se ven en 04-jax-basics)
 
-No file produced by another unit is needed: starting code, data, and reference results are in this folder.
+No hace falta ningún archivo producido por otra unidad: el código inicial, los datos y los resultados de referencia están en esta carpeta.
 
-## Sections
+## Secciones
 
-| Section | Min | Level | Anchor in `lesson.ipynb` |
+| Sección | Min | Nivel | Ancla en `lesson.ipynb` |
 |---|---:|---|---|
-| Derivatives of programs | 10 | core | `#grad-basics` |
-| Fit a diffusion coefficient to an observation | 15 | core | `#parameter-fit` |
+| Derivadas de programas | 10 | básico | `#grad-basics` |
+| Ajustar un coeficiente de difusión a una observación | 15 | básico | `#parameter-fit` |
 
-## Exercises
+## Ejercicios
 
-| Exercise | Level | Section | Starting file | Reference answer |
+| Ejercicio | Nivel | Sección | Archivo inicial | Respuesta de referencia |
 |---|---|---|---|---|
-| Loss and gradient-based fit of the diffusion number | minimum | `parameter-fit` | `exercises/fit.py` | `solutions/fit.py` |
+| Función de pérdida y ajuste del número de difusión con gradientes | mínimo | `parameter-fit` | `exercises/fit.py` | `solutions/fit.py` |
 
-Check your work with `uv run pytest units/05-jax-autodiff --target exercises`; `uv run pytest units/05-jax-autodiff` checks the reference answers.
+Verifique su trabajo con `uv run pytest units/05-jax-autodiff --target exercises`. Las respuestas de referencia (`solutions/`) se agregan después de la sesión; entonces `uv run pytest units/05-jax-autodiff` las verifica.

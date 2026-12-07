@@ -1,50 +1,48 @@
-# Scientific visualisation with HoloViz
+# Visualización científica con HoloViz
 
-Build figures a reader can take numbers from: units and colour scales, hvPlot/HoloViews views of observations and a numerical field, checked Datashader aggregates of millions of points, a Panel explorer, and exported figures that carry their provenance.
+Construir figuras de las que se puedan tomar números: unidades y escalas de color, vistas de hvPlot/HoloViews de observaciones y de un campo numérico, agregados de Datashader verificados sobre millones de puntos, un explorador de Panel y figuras exportadas que llevan su procedencia.
 
 | | |
 |---|---|
-| Time | 90 min |
-| Environment | `cpu` |
-| Hardware | Any machine with 2 GB of free memory; on Kabré a Jupyter (Open OnDemand) session with 1-2 cores. Serving Panel from a compute node needs an SSH tunnel or a proxy (preflight). |
-| Status | draft |
-| Exit artifact | An exported monthly-temperature figure (PNG, SVG, interactive HTML) with an embedded provenance record, and a stand-alone HTML explorer |
+| Tiempo | 90 min |
+| Hardware | Cualquier máquina con 2 GB de memoria libre; en Kabré, una sesión de Jupyter (Open OnDemand) con 1-2 núcleos. Servir Panel desde un nodo de cómputo necesita un túnel SSH o un proxy |
+| Producto final | Una figura exportada de temperatura mensual (PNG, SVG, HTML interactivo) con un registro de procedencia incrustado, y un explorador en HTML independiente |
 
-## Outcomes
+## Resultados de aprendizaje
 
-- Choose colour scales and limits that keep compared fields comparable, and diverging scales only for signed data
-- Attach physical units to HoloViews dimensions so every axis, colour bar, and tooltip shows them
-- Prepare aggregated data for a view and check it against an independent computation
-- Aggregate millions of points with Datashader and verify the aggregate against np.histogram2d
-- Explore data with a Panel app bound to analysis functions, with a static fallback
-- Export a figure with the data identity, selection, units, and software needed to reproduce it
+- Elegir escalas y límites de color que mantengan comparables los campos que se comparan, y escalas divergentes solo para datos con signo
+- Asociar unidades físicas a las dimensiones de HoloViews para que cada eje, barra de color y cuadro emergente las muestre
+- Preparar datos agregados para una vista y verificarlos contra un cálculo independiente
+- Agregar millones de puntos con Datashader y verificar el agregado contra np.histogram2d
+- Explorar datos con una aplicación de Panel enlazada a funciones de análisis, con una alternativa estática
+- Exportar una figura con la identidad de los datos, la selección, las unidades y el software necesarios para reproducirla
 
-## Prerequisites
+## Requisitos previos
 
-- Polars basics: filter, group_by, agg (bridge note at the top of the lesson)
-- Matplotlib basics (imshow, plot, colour bars)
+- Lo básico de Polars: filter, group_by, agg (nota puente al inicio de la lección)
+- Lo básico de Matplotlib (imshow, plot, barras de color)
 
-No file produced by another unit is needed: starting code, data, and reference results are in this folder.
+No hace falta ningún archivo producido por otra unidad: el código inicial, los datos y los resultados de referencia están en esta carpeta.
 
-## Sections
+## Secciones
 
-| Section | Min | Level | Anchor in `lesson.ipynb` |
+| Sección | Min | Nivel | Ancla en `lesson.ipynb` |
 |---|---:|---|---|
-| Plotting principles | 10 | core | `#plotting-principles` |
-| hvPlot and HoloViews views | 20 | core | `#hvplot-views` |
-| Datashader: aggregate, then draw | 30 | core | `#datashader` |
-| Interactive exploration with Panel | 20 | core | `#panel-exploration` |
-| Export a figure someone can reproduce | 10 | core | `#export-and-static` |
+| Principios para graficar | 10 | básico | `#plotting-principles` |
+| Vistas de hvPlot y HoloViews | 20 | básico | `#hvplot-views` |
+| Datashader: agregar y luego dibujar | 30 | básico | `#datashader` |
+| Exploración interactiva con Panel | 20 | básico | `#panel-exploration` |
+| Exportar una figura que alguien pueda reproducir | 10 | básico | `#export-and-static` |
 
-## Exercises
+## Ejercicios
 
-| Exercise | Level | Section | Starting file | Reference answer |
+| Ejercicio | Nivel | Sección | Archivo inicial | Respuesta de referencia |
 |---|---|---|---|---|
-| Monthly means per region, with units | minimum | `hvplot-views` | `exercises/views.py` | `solutions/views.py` |
+| Medias mensuales por región, con unidades | mínimo | `hvplot-views` | `exercises/views.py` | `solutions/views.py` |
 
-Check your work with `uv run pytest units/08-holoviz --target exercises`; `uv run pytest units/08-holoviz` checks the reference answers.
+Verifique su trabajo con `uv run pytest units/08-holoviz --target exercises`. Las respuestas de referencia (`solutions/`) se agregan después de la sesión; entonces `uv run pytest units/08-holoviz` las verifica.
 
-## Data and reference results
+## Datos y resultados de referencia
 
-- `supplied/analysis.py` (reference): Analysis functions shared by the lesson, the Panel explorer, and the exported figure (loading, daily summaries, units, static rendering, provenance)
-- `supplied/explorer.py` (reference): Panel explorer: region and variable widgets bound to analysis.daily_view; also runs under `panel serve`
+- `supplied/analysis.py` (referencia): funciones de análisis que comparten la lección, el explorador de Panel y la figura exportada (carga, resúmenes diarios, unidades, dibujo estático, procedencia)
+- `supplied/explorer.py` (referencia): explorador de Panel con controles de región y variable enlazados a analysis.daily_view; también corre con `panel serve`

@@ -1,106 +1,116 @@
-# Python for HPC: four sessions (Kabré or Google Colab)
+# Python para HPC: cuatro sesiones (Kabré o Google Colab)
 
-Material for four two-hour sessions, each a notebook lesson with theory,
-practice, and a checked exercise:
+Material para cuatro sesiones de dos horas, cada una con lecciones en
+cuadernos que incluyen teoría, práctica y un ejercicio con verificación:
 
-| Session | Lessons, in order |
+| Sesión | Lecciones, en orden |
 |---|---|
-| 1. Computación intranodo, teoría y Numba (Monday 11:00-13:00) | `units/01-cpu-numba`, `units/02-cpu-threads` |
-| 2. Computación acelerada, teoría y JAX (Tuesday 08:30-10:30) | `units/03-gpu-concepts`, `units/04-jax-basics`, `units/05-jax-autodiff` |
-| 3. Dask (Wednesday 11:00-13:00) | `units/06-dask` |
-| 4. Visualización científica (Thursday 11:00-13:00) | `units/07-seaborn`, `units/08-holoviz` |
+| 1. Computación intranodo, teoría y Numba (lunes 11:00-13:00) | `units/01-cpu-numba`, `units/02-cpu-threads` |
+| 2. Computación acelerada, teoría y JAX (martes 08:30-10:30) | `units/03-gpu-concepts`, `units/04-jax-basics`, `units/05-jax-autodiff` |
+| 3. Dask (miércoles 11:00-13:00) | `units/06-dask` |
+| 4. Visualización científica (jueves 11:00-13:00) | `units/07-seaborn`, `units/08-holoviz` |
 
-Agenda and preparation:
+Agenda y preparación:
 [`routes/sessions/kabre-week/README.md`](routes/sessions/kabre-week/README.md).
 
-| What | Where |
+| Qué | Dónde |
 |---|---|
-| Lessons (notebook, exercises, checks) | `units/<unit>/`, one folder per lesson |
-| The same lessons for Google Colab | `colab/<unit>.ipynb` |
-| Shared code (heat step, measurement helpers, synthetic data) | `src/course_hpc/` |
-| Slides for sessions 1 and 2 | `slides/02-cpu.pdf`, `slides/03-gpu.pdf` |
-| NumPy refresher | [`docs/numpy-refresher.md`](docs/numpy-refresher.md) |
+| Lecciones (cuaderno, ejercicios, verificaciones) | `units/<unidad>/`, una carpeta por lección |
+| Las mismas lecciones para Google Colab | `colab/<unidad>.ipynb` |
+| Código compartido (paso de calor, utilidades de medición, datos sintéticos) | `src/course_hpc/` |
+| Diapositivas de las sesiones 1 y 2 | `slides/02-cpu.pdf`, `slides/03-gpu.pdf` |
+| Repaso de NumPy | [`docs/numpy-refresher.md`](docs/numpy-refresher.md) |
 
-## Option A: Kabré (Open OnDemand)
+El texto de las lecciones está en español. Los nombres en el código, los
+mensajes que imprimen los programas y las salidas guardadas en los cuadernos
+están en inglés.
 
-Everything runs in JupyterLab through Open OnDemand, with the cluster's
-`Python4HPC` environment.
+## Opción A: Kabré (Open OnDemand)
 
-1. **Start Jupyter**: *Interactive Apps > Jupyter*, 3 hours, with the queue
-   and cores of the session:
+Todo corre en JupyterLab mediante Open OnDemand, con el entorno `Python4HPC`
+del clúster.
 
-   | Session | Queue | Cores | Memory |
+1. **Inicie Jupyter**: *Interactive Apps > Jupyter*, 3 horas, con la cola y
+   los núcleos de la sesión:
+
+   | Sesión | Cola | Núcleos | Memoria |
    |---|---|---|---|
    | 1 | `kura` | 8 | 16 GB |
-   | 2 | `nukwa-l40s` (or `nukwa-v100`) | 4 | 16 GB |
+   | 2 | `nukwa-l40s` (o `nukwa-v100`) | 4 | 16 GB |
    | 3 | `kura` | 4 | 16 GB |
    | 4 | `kura` | 2 | 8 GB |
 
-2. **Get the school repository**, once: in a JupyterLab terminal,
+2. **Obtenga el repositorio de la escuela**, una sola vez: en una terminal de
+   JupyterLab,
 
    ```bash
    cd ~ && git clone https://gitlab.com/CNCA_CeNAT/HPCSchool2026.git
    ```
 
-   This material is then in `~/HPCSchool2026/christian-asch`. To receive
-   later changes (the solutions, after each session), run `git pull` in
-   `~/HPCSchool2026`.
-3. **Set up your account, once**: open
-   `HPCSchool2026/christian-asch/00-setup-kabre.ipynb` and run its cell
-   (about three minutes), or in a terminal:
+   Este material queda entonces en `~/HPCSchool2026/christian-asch`. Para
+   recibir cambios posteriores (las soluciones, después de cada sesión),
+   ejecute `git pull` en `~/HPCSchool2026`.
+3. **Prepare su cuenta, una sola vez**: abra
+   `HPCSchool2026/christian-asch/00-setup-kabre.ipynb` y ejecute su celda
+   (unos cuatro minutos), o en una terminal:
 
    ```bash
    cd ~/HPCSchool2026/christian-asch && bash jobs/kabre/setup-ondemand.sh
    ```
 
-4. **Open a lesson** (`units/01-cpu-numba/lesson.ipynb` first) and choose the
-   kernel **Course (Python4HPC)** in the kernel menu (reload the page if it
-   is not listed). Its first cell prints the CPUs or GPU your session has.
+4. **Abra una lección** (primero `units/01-cpu-numba/lesson.ipynb`) y elija
+   el kernel **Course (Python4HPC)** en el menú de kernels (recargue la
+   página si no aparece). Su primera celda imprime las CPU o la GPU que
+   tiene su sesión.
 
-From a terminal in `~/HPCSchool2026/christian-asch`, the commands in the lessons work as
-written: `uv run pytest units/01-cpu-numba --target exercises` checks your
-work. (On Kabré `uv run` is a small stand-in that runs the command in the
-Python4HPC environment.) Generated data, results and caches stay inside
-this directory (`datasets/generated/`, `results/`, `cache/`); git ignores
-them.
+Desde una terminal en `~/HPCSchool2026/christian-asch`, los comandos de las
+lecciones funcionan tal como están escritos:
+`uv run pytest units/01-cpu-numba --target exercises` verifica su trabajo.
+(En Kabré `uv run` es un sustituto pequeño que ejecuta el comando en el
+entorno Python4HPC.) Los datos generados, los resultados y las cachés quedan
+dentro de este directorio (`datasets/generated/`, `results/`, `cache/`); git
+los ignora.
 
-## Option B: Google Colab
+## Opción B: Google Colab
 
-Use this when you cannot get a Jupyter session on Kabré. You need a Google
-account and nothing else.
+Use esta opción cuando no pueda obtener una sesión de Jupyter en Kabré.
+Necesita una cuenta de Google y nada más.
 
-1. Open <https://colab.research.google.com>, *File > Upload notebook*, and
-   choose the lesson's file from the `colab/` folder of this directory
+1. Abra <https://colab.research.google.com>, *Archivo > Subir cuaderno* (*File > Upload notebook*), y
+   elija el archivo de la lección en la carpeta `colab/` de este directorio
    (`colab/01-cpu-numba.ipynb`, ...).
-2. For session 2 only: *Runtime > Change runtime type > T4 GPU*.
-3. Run the first code cell. It clones the school repository into the Colab
-   machine and installs the missing packages (about a minute), then the
-   lesson runs as on Kabré.
-4. Edit the exercise files in the *Files* pane
-   (`HPCSchool2026/christian-asch/units/<unit>/exercises/`); the last cell of each
-   notebook checks them.
+2. Solo para la sesión 2: *Entorno de ejecución > Cambiar tipo de entorno de
+   ejecución > GPU T4* (*Runtime > Change runtime type > T4 GPU*).
+3. Ejecute la primera celda de código. Clona el repositorio de la escuela en
+   la máquina de Colab e instala los paquetes que faltan (cerca de un
+   minuto); luego la lección corre como en Kabré.
+4. Edite los archivos de los ejercicios en el panel *Archivos*
+   (`HPCSchool2026/christian-asch/units/<unidad>/exercises/`); la última
+   celda de cada cuaderno los verifica.
 
-Differences from Kabré: a free Colab machine has 2 CPUs, so thread tables
-stop at 2 threads; Dask workers are local processes instead of Slurm jobs;
-the machine and your edits disappear when the runtime is recycled, so
-download what you want to keep.
+Diferencias con Kabré: una máquina gratuita de Colab tiene 2 CPU, así que
+las tablas de hilos llegan solo a 2 hilos; los trabajadores de Dask son
+procesos locales en lugar de trabajos de Slurm; la máquina y sus ediciones
+desaparecen cuando el entorno se recicla, así que descargue lo que quiera
+conservar.
 
-## Option C: your own machine
+## Opción C: su propia máquina
 
-Not used during the school, and tested only on one laptop. With
-[uv](https://docs.astral.sh/uv/) installed, in this directory:
+No se usa durante la escuela. Con [uv](https://docs.astral.sh/uv/)
+instalado, en este directorio:
 
 ```bash
 uv sync --python 3.12 --extra sessions --extra local
 uv run jupyter lab
 ```
 
-Open a lesson from `units/` and, when asked for a kernel, choose
-*Python 3 (ipykernel)*. The package list is in `pyproject.toml`.
+Abra una lección de `units/` y, cuando se le pida un kernel, elija
+*Python 3 (ipykernel)*. La lista de paquetes está en `pyproject.toml`.
 
-On Linux with an NVIDIA GPU, add `--extra gpu` to the first command: it
-installs CuPy and the CUDA build of JAX for session 2. Without it the JAX
-lessons run on the CPU and `03-gpu-concepts` does not run.
+En Linux con una GPU NVIDIA, agregue `--extra gpu` al primer comando:
+instala CuPy y la versión de JAX para CUDA que usa la sesión 2. Sin eso, las
+lecciones de JAX corren en la CPU y `03-gpu-concepts` no corre.
 
-Each unit's `README.md` lists its sections and exercises. The solutions are
-added to each unit's `solutions/` folder after its session.
+El `README.md` de cada unidad lista sus secciones y ejercicios. Las
+soluciones se agregan a la carpeta `solutions/` de cada unidad después de su
+sesión.

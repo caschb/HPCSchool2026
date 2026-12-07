@@ -1,42 +1,40 @@
-# Compiling loops with Numba, serial and parallel
+# Compilar ciclos con Numba, en serie y en paralelo
 
-Compile the heat step with Numba, fix its memory access order, separate compilation from steady-state time, and parallelise it with prange, including a reduction and a race condition.
+Compilar el paso de calor con Numba, corregir su orden de acceso a memoria, separar el tiempo de compilación del tiempo en régimen estacionario y paralelizarlo con prange, incluidas una reducción y una condición de carrera.
 
 | | |
 |---|---|
-| Time | 45 min |
-| Environment | `cpu` |
-| Hardware | Any machine; 4 or more cores for section 3 (on Kabré, 8 cores in the Jupyter form) |
-| Status | draft |
-| Exit artifact | A correct compiled heat step and a timing plot that separates compilation from steady-state execution |
+| Tiempo | 45 min |
+| Hardware | Cualquier máquina; 4 o más núcleos para la sección 3 (en Kabré, 8 núcleos en el formulario de Jupyter) |
+| Producto final | Un paso de calor compilado y correcto, y un gráfico de tiempos que separa la compilación de la ejecución en régimen estacionario |
 
-## Outcomes
+## Resultados de aprendizaje
 
-- Compile a numerical loop with numba.njit and verify it against an independent reference
-- Choose a loop order that follows the memory layout, and measure the difference
-- Report compilation and steady-state time separately, and know what triggers recompilation
-- Parallelise an independent loop with prange, recognise a race, and compare parallel reductions with a tolerance
+- Compilar un ciclo numérico con numba.njit y verificarlo contra una referencia independiente
+- Elegir un orden de ciclos que siga la disposición en memoria y medir la diferencia
+- Reportar por separado el tiempo de compilación y el de régimen estacionario, y saber qué dispara una recompilación
+- Paralelizar un ciclo independiente con prange, reconocer una condición de carrera y comparar reducciones paralelas con una tolerancia
 
-## Prerequisites
+## Requisitos previos
 
-- Python loops over 2-D arrays
-- Reading a timing with median and spread (bridge note at the top of the lesson)
+- Ciclos de Python sobre arreglos 2-D
+- Leer una medición de tiempo con mediana y dispersión (nota puente al inicio de la lección)
 
-No file produced by another unit is needed: starting code, data, and reference results are in this folder.
+No hace falta ningún archivo producido por otra unidad: el código inicial, los datos y los resultados de referencia están en esta carpeta.
 
-## Sections
+## Secciones
 
-| Section | Min | Level | Anchor in `lesson.ipynb` |
+| Sección | Min | Nivel | Ancla en `lesson.ipynb` |
 |---|---:|---|---|
-| Compile a loop with numba.njit | 15 | core | `#jit-basics` |
-| Compilation versus steady state | 10 | core | `#compile-vs-steady` |
-| A parallel loop with prange | 20 | core | `#parallel-loop` |
+| Compilar un ciclo con numba.njit | 15 | básico | `#jit-basics` |
+| Compilación frente a régimen estacionario | 10 | básico | `#compile-vs-steady` |
+| Un ciclo paralelo con prange | 20 | básico | `#parallel-loop` |
 
-## Exercises
+## Ejercicios
 
-| Exercise | Level | Section | Starting file | Reference answer |
+| Ejercicio | Nivel | Sección | Archivo inicial | Respuesta de referencia |
 |---|---|---|---|---|
-| Compile the heat step and fix its loop order | minimum | `jit-basics` | `exercises/kernels.py` | `solutions/kernels.py` |
-| Parallel step and parallel reduction | practice | `parallel-loop` | `exercises/kernels.py` | `solutions/kernels.py` |
+| Compilar el paso de calor y corregir su orden de ciclos | mínimo | `jit-basics` | `exercises/kernels.py` | `solutions/kernels.py` |
+| Paso paralelo y reducción paralela | práctica | `parallel-loop` | `exercises/kernels.py` | `solutions/kernels.py` |
 
-Check your work with `uv run pytest units/01-cpu-numba --target exercises`; `uv run pytest units/01-cpu-numba` checks the reference answers.
+Verifique su trabajo con `uv run pytest units/01-cpu-numba --target exercises`. Las respuestas de referencia (`solutions/`) se agregan después de la sesión; entonces `uv run pytest units/01-cpu-numba` las verifica.

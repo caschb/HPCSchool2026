@@ -1,12 +1,12 @@
-"""A small Panel explorer: two widgets bound to the unit's analysis functions.
+"""Un explorador pequeño de Panel: dos controles enlazados a las funciones de análisis de la unidad.
 
-In a notebook:      explorer.build(analysis.load("small"))
-As a web app:       uv run panel serve units/08-holoviz/supplied/explorer.py --port 5006
+En un cuaderno:          explorer.build(analysis.load("small"))
+Como aplicación web:     uv run panel serve units/08-holoviz/supplied/explorer.py --port 5006
 
-The widgets only choose arguments; every number shown comes from
-``analysis.daily_view``, which the lesson also calls directly. That is what
-keeps the interactive view, its static fallback, and an exported figure
-consistent.
+Los controles solo eligen argumentos; cada número que se muestra viene de
+``analysis.daily_view``, que la lección también llama directamente. Eso es lo
+que mantiene consistentes la vista interactiva, su alternativa estática y una
+figura exportada.
 """
 
 from __future__ import annotations
@@ -44,7 +44,7 @@ def build(obs: pl.DataFrame) -> pn.viewable.Viewable:
             width=250,
             height=320,
         ),
-        # Explicit size: Bokeh warns about a fixed-size layout without one.
+        # Tamaño explícito: Bokeh advierte sobre un diseño de tamaño fijo si no se da uno.
         pn.pane.HoloViews(pn.bind(view, region, variable), width=650, height=320),
     )
 

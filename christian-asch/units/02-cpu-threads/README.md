@@ -1,47 +1,45 @@
-# Threads, cores, and oversubscription
+# Hilos, núcleos y sobresuscripción
 
-Relate cores, hardware threads, and the allocation's affinity mask to library thread pools; demonstrate oversubscription and the GIL; run a thread sweep that records its own correctness.
+Relacionar los núcleos, los hilos de hardware y la máscara de afinidad de la asignación con los grupos de hilos de las bibliotecas; demostrar la sobresuscripción y el GIL; ejecutar un barrido de hilos que registra su propia corrección.
 
 | | |
 |---|---|
-| Time | 45 min |
-| Environment | `cpu` |
-| Hardware | At least 4 CPUs; on Kabré a Jupyter session with 8 cores. Section 4 reference records come from an exclusive kura node |
-| Status | draft |
-| Exit artifact | A thread-sweep figure for a small and a large grid with a written explanation of where scaling stops |
+| Tiempo | 45 min |
+| Hardware | Al menos 4 CPU; en Kabré, una sesión de Jupyter con 8 núcleos. Los registros de referencia de la sección 4 vienen de un nodo kura exclusivo |
+| Producto final | Una figura del barrido de hilos para una malla pequeña y una grande, con una explicación escrita de dónde deja de escalar |
 
-## Outcomes
+## Resultados de aprendizaje
 
-- Find the CPUs and physical cores an allocation provides and the thread counts libraries will use
-- Explain and demonstrate oversubscription, including hardware-thread and nested-pool cases
-- Distinguish Python threads under the GIL from compiled code that releases it
-- Run a thread sweep that records correctness, and show a case where more threads are slower
+- Encontrar las CPU y los núcleos físicos que da una asignación y la cantidad de hilos que usarán las bibliotecas
+- Explicar y demostrar la sobresuscripción, incluidos los casos de hilos de hardware y de grupos anidados
+- Distinguir los hilos de Python bajo el GIL del código compilado que lo libera
+- Ejecutar un barrido de hilos que registra la corrección y mostrar un caso en que más hilos son más lentos
 
-## Prerequisites
+## Requisitos previos
 
-- What a parallel loop is (bridge note at the top)
-- Reading a timing with median and spread
+- Qué es un ciclo paralelo (nota puente al inicio)
+- Leer una medición de tiempo con mediana y dispersión
 
-No file produced by another unit is needed: starting code, data, and reference results are in this folder.
+No hace falta ningún archivo producido por otra unidad: el código inicial, los datos y los resultados de referencia están en esta carpeta.
 
-## Sections
+## Secciones
 
-| Section | Min | Level | Anchor in `lesson.ipynb` |
+| Sección | Min | Nivel | Ancla en `lesson.ipynb` |
 |---|---:|---|---|
-| What your allocation gives you, and what libraries assume | 10 | core | `#threads-and-cores` |
-| Oversubscription | 10 | core | `#oversubscription` |
-| Python threads and the GIL | 5 | core | `#gil` |
-| A thread sweep with records | 20 | practice | `#thread-sweep` |
+| Qué le da su asignación y qué suponen las bibliotecas | 10 | básico | `#threads-and-cores` |
+| Sobresuscripción | 10 | básico | `#oversubscription` |
+| Los hilos de Python y el GIL | 5 | básico | `#gil` |
+| Un barrido de hilos con registros | 20 | práctica | `#thread-sweep` |
 
-## Exercises
+## Ejercicios
 
-| Exercise | Level | Section | Starting file | Reference answer |
+| Ejercicio | Nivel | Sección | Archivo inicial | Respuesta de referencia |
 |---|---|---|---|---|
-| Size thread pools for several workers | minimum | `oversubscription` | `exercises/plan.py` | `solutions/plan.py` |
-| Thread sweep returning checked records | practice | `thread-sweep` | `exercises/sweep.py` | `solutions/sweep.py` |
+| Dimensionar los grupos de hilos para varios trabajadores | mínimo | `oversubscription` | `exercises/plan.py` | `solutions/plan.py` |
+| Barrido de hilos que devuelve registros verificados | práctica | `thread-sweep` | `exercises/sweep.py` | `solutions/sweep.py` |
 
-Check your work with `uv run pytest units/02-cpu-threads --target exercises`; `uv run pytest units/02-cpu-threads` checks the reference answers.
+Verifique su trabajo con `uv run pytest units/02-cpu-threads --target exercises`. Las respuestas de referencia (`solutions/`) se agregan después de la sesión; entonces `uv run pytest units/02-cpu-threads` las verifica.
 
-## Data and reference results
+## Datos y resultados de referencia
 
-- `reference/heat-threads-kura.jsonl` (reference): Parallel heat step, n = 256, 1024, 4096, 1-20 threads, exclusive Kabré kura node
+- `reference/heat-threads-kura.jsonl` (referencia): paso de calor paralelo, n = 256, 1024, 4096, de 1 a 20 hilos, nodo kura exclusivo de Kabré

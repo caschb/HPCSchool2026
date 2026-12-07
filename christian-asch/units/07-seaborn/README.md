@@ -1,41 +1,39 @@
-# Statistical graphics with Seaborn
+# Gráficos estadísticos con Seaborn
 
-Draw distributions, estimates with error bands, and small multiples from a long-form table with Seaborn, and decide what the band of a line plot means: spread of readings, spread between stations, or uncertainty of a mean.
+Dibujar distribuciones, estimaciones con bandas de error y múltiplos pequeños a partir de una tabla en formato largo con Seaborn, y decidir qué significa la banda de un gráfico de líneas: dispersión de las lecturas, dispersión entre estaciones o incertidumbre de una media.
 
 | | |
 |---|---|
-| Time | 30 min |
-| Environment | `cpu` |
-| Hardware | Any machine with 1 GB of free memory; on Kabré a Jupyter (Open OnDemand) session with 1-2 cores |
-| Status | draft |
-| Exit artifact | A daily-cycle figure per region whose band is the spread between stations, with units on its axes, checked against an independent computation |
+| Tiempo | 30 min |
+| Hardware | Cualquier máquina con 1 GB de memoria libre; en Kabré, una sesión de Jupyter (Open OnDemand) con 1-2 núcleos |
+| Producto final | Una figura del ciclo diario por región cuya banda es la dispersión entre estaciones, con unidades en sus ejes, verificada contra un cálculo independiente |
 
-## Outcomes
+## Resultados de aprendizaje
 
-- Map the columns of a long-form table to x, y, hue, and facets with Seaborn's axes-level and figure-level functions
-- Show a distribution instead of only its mean, and choose between box, violin, and ECDF views
-- State what an error band shows (sd, percentile interval, or confidence interval) and which rows count as independent replicates
-- Compare groups in small multiples with shared axes and export the figure
+- Asignar las columnas de una tabla en formato largo a x, y, hue y paneles con las funciones de nivel de ejes y de nivel de figura de Seaborn
+- Mostrar una distribución en lugar de solo su media, y elegir entre las vistas de caja, violín y ECDF
+- Decir qué muestra una banda de error (desviación estándar, intervalo de percentiles o intervalo de confianza) y cuáles filas cuentan como réplicas independientes
+- Comparar grupos en múltiplos pequeños con ejes compartidos y exportar la figura
 
-## Prerequisites
+## Requisitos previos
 
-- Polars basics: filter, group_by, agg (bridge note at the top of the lesson)
-- Matplotlib basics (figure, axes, labels)
+- Lo básico de Polars: filter, group_by, agg (nota puente al inicio de la lección)
+- Lo básico de Matplotlib (figura, ejes, etiquetas)
 
-No file produced by another unit is needed: starting code, data, and reference results are in this folder.
+No hace falta ningún archivo producido por otra unidad: el código inicial, los datos y los resultados de referencia están en esta carpeta.
 
-## Sections
+## Secciones
 
-| Section | Min | Level | Anchor in `lesson.ipynb` |
+| Sección | Min | Nivel | Ancla en `lesson.ipynb` |
 |---|---:|---|---|
-| Long-form tables and distributions | 10 | core | `#long-form-distributions` |
-| Estimates and what their bands mean | 12 | core | `#estimates-and-intervals` |
-| Small multiples with shared axes | 8 | core | `#facets` |
+| Tablas en formato largo y distribuciones | 10 | básico | `#long-form-distributions` |
+| Las estimaciones y lo que significan sus bandas | 12 | básico | `#estimates-and-intervals` |
+| Múltiplos pequeños con ejes compartidos | 8 | básico | `#facets` |
 
-## Exercises
+## Ejercicios
 
-| Exercise | Level | Section | Starting file | Reference answer |
+| Ejercicio | Nivel | Sección | Archivo inicial | Respuesta de referencia |
 |---|---|---|---|---|
-| The daily cycle per region, with the spread between stations | minimum | `estimates-and-intervals` | `exercises/cycle.py` | `solutions/cycle.py` |
+| El ciclo diario por región, con la dispersión entre estaciones | mínimo | `estimates-and-intervals` | `exercises/cycle.py` | `solutions/cycle.py` |
 
-Check your work with `uv run pytest units/07-seaborn --target exercises`; `uv run pytest units/07-seaborn` checks the reference answers.
+Verifique su trabajo con `uv run pytest units/07-seaborn --target exercises`. Las respuestas de referencia (`solutions/`) se agregan después de la sesión; entonces `uv run pytest units/07-seaborn` las verifica.

@@ -1,41 +1,39 @@
-# How a GPU executes work, and what it costs to get data there
+# Cómo ejecuta trabajo una GPU y cuánto cuesta llevarle los datos
 
-Compare GPU and CPU on growing problems to see launch cost versus throughput, measure transfer and device-memory bandwidth, decide when offloading pays, and see how float64 rates differ between GPUs.
+Comparar GPU y CPU en problemas crecientes para ver el costo de lanzamiento frente al rendimiento total, medir el ancho de banda de las transferencias y de la memoria del dispositivo, decidir cuándo conviene pasar el cómputo a la GPU y ver cómo difieren las tasas de float64 entre GPU.
 
 | | |
 |---|---|
-| Time | 25 min |
-| Environment | `gpu` |
-| Hardware | An NVIDIA GPU with the course gpu environment; on Kabré a Jupyter session on nukwa-l40s or nukwa-v100 (shared GPU) |
-| Status | draft |
-| Exit artifact | A break-even calculation for the heat model from measured CPU, GPU, and transfer times |
+| Tiempo | 25 min |
+| Hardware | Una GPU NVIDIA con CuPy; en Kabré, una sesión de Jupyter en nukwa-l40s o nukwa-v100 (GPU compartida) |
+| Producto final | Un cálculo del punto de equilibrio para el modelo de calor a partir de tiempos medidos de CPU, GPU y transferencia |
 
-## Outcomes
+## Resultados de aprendizaje
 
-- Describe host, device, kernels, threads, warps, and SMs, and why small problems do not benefit
-- Measure transfer and device-memory bandwidth and explain their ratio
-- Decide from measurements when moving a calculation to the GPU pays off end to end
-- Explain why float32 and float64 rates differ by GPU and which kernels that matters for
+- Describir host, dispositivo, kernels, hilos, warps y SM, y por qué los problemas pequeños no se benefician
+- Medir el ancho de banda de las transferencias y de la memoria del dispositivo y explicar su razón
+- Decidir a partir de mediciones cuándo pasar un cálculo a la GPU rinde de extremo a extremo
+- Explicar por qué las tasas de float32 y float64 difieren según la GPU y para cuáles kernels importa
 
-## Prerequisites
+## Requisitos previos
 
-- NumPy arrays
-- Reading a timing with median and spread (bridge note at the top)
+- Arreglos de NumPy
+- Leer una medición de tiempo con mediana y dispersión (nota puente al inicio)
 
-No file produced by another unit is needed: starting code, data, and reference results are in this folder.
+No hace falta ningún archivo producido por otra unidad: el código inicial, los datos y los resultados de referencia están en esta carpeta.
 
-## Sections
+## Secciones
 
-| Section | Min | Level | Anchor in `lesson.ipynb` |
+| Sección | Min | Nivel | Ancla en `lesson.ipynb` |
 |---|---:|---|---|
-| Many slow workers, launched from the CPU | 10 | core | `#execution-model` |
-| Device memory and the cost of getting there | 10 | core | `#memory-and-transfers` |
-| Precision is a hardware choice too | 5 | core | `#precision` |
+| Muchos trabajadores lentos, lanzados desde la CPU | 10 | básico | `#execution-model` |
+| La memoria del dispositivo y el costo de llegar a ella | 10 | básico | `#memory-and-transfers` |
+| La precisión también es una decisión de hardware | 5 | básico | `#precision` |
 
-## Exercises
+## Ejercicios
 
-| Exercise | Level | Section | Starting file | Reference answer |
+| Ejercicio | Nivel | Sección | Archivo inicial | Respuesta de referencia |
 |---|---|---|---|---|
-| Break-even steps for offloading | minimum | `memory-and-transfers` | `exercises/offload.py` | `solutions/offload.py` |
+| Pasos para el punto de equilibrio | mínimo | `memory-and-transfers` | `exercises/offload.py` | `solutions/offload.py` |
 
-Check your work with `uv run pytest units/03-gpu-concepts --target exercises`; `uv run pytest units/03-gpu-concepts` checks the reference answers.
+Verifique su trabajo con `uv run pytest units/03-gpu-concepts --target exercises`. Las respuestas de referencia (`solutions/`) se agregan después de la sesión; entonces `uv run pytest units/03-gpu-concepts` las verifica.

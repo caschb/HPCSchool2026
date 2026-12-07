@@ -1,42 +1,40 @@
-# JAX: arrays, jit, and vmap
+# JAX: arreglos, jit y vmap
 
-Use immutable JAX arrays, compile the heat model as one XLA loop with jit, time asynchronous work correctly, batch a parameter study with vmap, and validate a CPU/GPU comparison.
+Usar los arreglos inmutables de JAX, compilar el modelo de calor como un solo ciclo de XLA con jit, medir correctamente el trabajo asíncrono, agrupar en lotes un estudio de parámetros con vmap y validar una comparación CPU/GPU.
 
 | | |
 |---|---|
-| Time | 50 min |
-| Environment | `jax` |
-| Hardware | The course jax environment; an NVIDIA GPU recommended (on Kabré nukwa-l40s or nukwa-v100, shared GPU); runs on a CPU too |
-| Status | draft |
-| Exit artifact | A jitted heat solver checked against the exact solution, and a validated CPU/GPU timing comparison |
+| Tiempo | 50 min |
+| Hardware | JAX; se recomienda una GPU NVIDIA (en Kabré, nukwa-l40s o nukwa-v100, GPU compartida); también corre en una CPU |
+| Producto final | Un solucionador de calor compilado con jit y verificado contra la solución exacta, y una comparación de tiempos CPU/GPU validada |
 
-## Outcomes
+## Resultados de aprendizaje
 
-- Write array code with JAX's immutable arrays and functional updates
-- Compile a time loop with jit and lax.fori_loop, and explain tracing, static arguments, and recompilation
-- Batch a parameter study with vmap and explain when batching pays off
-- Produce a validated, fairly timed CPU/GPU comparison
+- Escribir código de arreglos con los arreglos inmutables y las actualizaciones funcionales de JAX
+- Compilar un ciclo de tiempo con jit y lax.fori_loop, y explicar el trazado, los argumentos estáticos y la recompilación
+- Agrupar en lotes un estudio de parámetros con vmap y explicar cuándo conviene
+- Producir una comparación CPU/GPU validada y medida de forma justa
 
-## Prerequisites
+## Requisitos previos
 
-- NumPy arrays and slicing
-- Asynchronous GPU work and fair timing (bridge note; covered in gpu-timing)
+- Arreglos de NumPy y rebanadas
+- Trabajo asíncrono en la GPU y medición justa (nota puente al inicio)
 
-No file produced by another unit is needed: starting code, data, and reference results are in this folder.
+No hace falta ningún archivo producido por otra unidad: el código inicial, los datos y los resultados de referencia están en esta carpeta.
 
-## Sections
+## Secciones
 
-| Section | Min | Level | Anchor in `lesson.ipynb` |
+| Sección | Min | Nivel | Ancla en `lesson.ipynb` |
 |---|---:|---|---|
-| JAX arrays and jit | 20 | core | `#jax-arrays-jit` |
-| vmap: batches without writing loops | 20 | core | `#vmap` |
-| A validated CPU/GPU comparison | 10 | core | `#cpu-gpu-comparison` |
+| Arreglos de JAX y jit | 20 | básico | `#jax-arrays-jit` |
+| vmap: lotes sin escribir ciclos | 20 | básico | `#vmap` |
+| Una comparación CPU/GPU validada | 10 | básico | `#cpu-gpu-comparison` |
 
-## Exercises
+## Ejercicios
 
-| Exercise | Level | Section | Starting file | Reference answer |
+| Ejercicio | Nivel | Sección | Archivo inicial | Respuesta de referencia |
 |---|---|---|---|---|
-| One compiled loop with jit and fori_loop | minimum | `jax-arrays-jit` | `exercises/jax_heat.py` | `solutions/jax_heat.py` |
-| A batch of diffusion coefficients with vmap | practice | `vmap` | `exercises/jax_heat.py` | `solutions/jax_heat.py` |
+| Un ciclo compilado con jit y fori_loop | mínimo | `jax-arrays-jit` | `exercises/jax_heat.py` | `solutions/jax_heat.py` |
+| Un lote de coeficientes de difusión con vmap | práctica | `vmap` | `exercises/jax_heat.py` | `solutions/jax_heat.py` |
 
-Check your work with `uv run pytest units/04-jax-basics --target exercises`; `uv run pytest units/04-jax-basics` checks the reference answers.
+Verifique su trabajo con `uv run pytest units/04-jax-basics --target exercises`. Las respuestas de referencia (`solutions/`) se agregan después de la sesión; entonces `uv run pytest units/04-jax-basics` las verifica.

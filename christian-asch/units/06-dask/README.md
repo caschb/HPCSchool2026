@@ -1,42 +1,40 @@
-# Dask: task graphs and a parameter sweep on Slurm-backed workers
+# Dask: grafos de tareas y un barrido de parámetros con trabajadores en Slurm
 
-Build and run task graphs, measure how task size decides whether parallel scheduling pays, run a checked parameter sweep on workers started as Slurm jobs, and account for the resources held before cleaning up; compare with a job array.
+Construir y ejecutar grafos de tareas, medir cómo el tamaño de la tarea decide si conviene la planificación en paralelo, ejecutar un barrido de parámetros verificado con trabajadores iniciados como trabajos de Slurm y rendir cuentas de los recursos retenidos antes de limpiar; comparar con un arreglo de trabajos.
 
 | | |
 |---|---|
-| Time | 120 min |
-| Environment | `cpu` |
-| Hardware | The course CPU environment; on Kabré a kura Jupyter session with 4+ cores, and permission to start worker jobs on kura (validated 2026-10-05). Elsewhere local workers stand in |
-| Status | draft |
-| Exit artifact | A completed, spot-checked distributed sweep with a measured justification of its task size |
+| Tiempo | 120 min |
+| Hardware | En Kabré, una sesión de Jupyter en kura con 4 o más núcleos y permiso para iniciar trabajos de trabajadores en kura. En otros lugares los sustituyen trabajadores locales |
+| Producto final | Un barrido distribuido completo y verificado por muestreo, con una justificación medida del tamaño de sus tareas |
 
-## Outcomes
+## Resultados de aprendizaje
 
-- Describe task graphs, schedulers, workers, and when a job array is the better tool
-- Choose a task size from measured scheduling overhead
-- Run a checked parameter sweep on Slurm-backed workers configured from the site profile
-- Account for the resources workers hold and clean them up
+- Describir grafos de tareas, planificadores y trabajadores, y cuándo un arreglo de trabajos es la mejor herramienta
+- Elegir el tamaño de una tarea a partir del costo de planificación medido
+- Ejecutar un barrido de parámetros verificado con trabajadores en Slurm configurados desde el perfil de sitio
+- Rendir cuentas de los recursos que retienen los trabajadores y liberarlos
 
-## Prerequisites
+## Requisitos previos
 
-- Python functions
-- Independent tasks versus coupled computations (bridge note at the top)
+- Funciones de Python
+- Tareas independientes frente a cómputos acoplados (nota puente al inicio)
 
-No file produced by another unit is needed: starting code, data, and reference results are in this folder.
+No hace falta ningún archivo producido por otra unidad: el código inicial, los datos y los resultados de referencia están en esta carpeta.
 
-## Sections
+## Secciones
 
-| Section | Min | Level | Anchor in `lesson.ipynb` |
+| Sección | Min | Nivel | Ancla en `lesson.ipynb` |
 |---|---:|---|---|
-| Task graphs, chunks, and when a job array is enough | 20 | core | `#task-graphs` |
-| A local cluster and the size of a task | 25 | core | `#local-graph` |
-| A parameter sweep on Slurm-backed workers | 50 | core | `#slurm-sweep` |
-| Compare, account for resources, and clean up | 25 | core | `#compare-and-cleanup` |
+| Grafos de tareas, bloques y cuándo basta un arreglo de trabajos | 20 | básico | `#task-graphs` |
+| Un clúster local y el tamaño de una tarea | 25 | básico | `#local-graph` |
+| Un barrido de parámetros con trabajadores en Slurm | 50 | básico | `#slurm-sweep` |
+| Comparar, rendir cuentas de los recursos y limpiar | 25 | básico | `#compare-and-cleanup` |
 
-## Exercises
+## Ejercicios
 
-| Exercise | Level | Section | Starting file | Reference answer |
+| Ejercicio | Nivel | Sección | Archivo inicial | Respuesta de referencia |
 |---|---|---|---|---|
-| A sweep in chunks | minimum | `local-graph` | `exercises/sweep.py` | `solutions/sweep.py` |
+| Un barrido en bloques | mínimo | `local-graph` | `exercises/sweep.py` | `solutions/sweep.py` |
 
-Check your work with `uv run pytest units/06-dask --target exercises`; `uv run pytest units/06-dask` checks the reference answers.
+Verifique su trabajo con `uv run pytest units/06-dask --target exercises`. Las respuestas de referencia (`solutions/`) se agregan después de la sesión; entonces `uv run pytest units/06-dask` las verifica.

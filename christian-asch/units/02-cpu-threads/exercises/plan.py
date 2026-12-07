@@ -1,6 +1,6 @@
-"""Exercise: size thread pools so that workers x threads matches the allocation.
+"""Ejercicio: dimensionar los grupos de hilos para que trabajadores x hilos coincida con la asignación.
 
-Check with:  uv run pytest units/02-cpu-threads --target exercises -k plan
+Verifique con:  uv run pytest units/02-cpu-threads --target exercises -k plan
 """
 
 THREAD_VARIABLES = (
@@ -13,19 +13,19 @@ THREAD_VARIABLES = (
 
 
 def threads_per_worker(cores: int, workers: int) -> int:
-    """Threads each of ``workers`` processes may start on ``cores`` physical cores.
+    """Hilos que puede iniciar cada uno de ``workers`` procesos en ``cores`` núcleos físicos.
 
-    Use all cores without oversubscribing: workers * threads must not exceed
-    cores. Raise ValueError if there are more workers than cores (each worker
-    needs at least one), or if either number is not positive.
+    Use todos los núcleos sin sobresuscribir: workers * hilos no debe superar
+    cores. Lance ValueError si hay más trabajadores que núcleos (cada trabajador
+    necesita al menos uno), o si alguno de los dos números no es positivo.
     """
     raise NotImplementedError
 
 
 def worker_environment(threads: int) -> dict[str, str]:
-    """Environment variables that limit every library's pool to ``threads``.
+    """Variables de entorno que limitan a ``threads`` el grupo de hilos de cada biblioteca.
 
-    Return a dict mapping each name in THREAD_VARIABLES to ``str(threads)``.
-    They must be set before the worker imports the libraries.
+    Devuelva un dict que asigne ``str(threads)`` a cada nombre de THREAD_VARIABLES.
+    Deben fijarse antes de que el trabajador importe las bibliotecas.
     """
     raise NotImplementedError

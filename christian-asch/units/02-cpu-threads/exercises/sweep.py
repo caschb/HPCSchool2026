@@ -1,6 +1,6 @@
-"""Exercise: a thread-count sweep that produces measurement records.
+"""Ejercicio: un barrido de cantidad de hilos que produce registros de medición.
 
-Check with:  uv run pytest units/02-cpu-threads --target exercises
+Verifique con:  uv run pytest units/02-cpu-threads --target exercises
 """
 
 from typing import Any
@@ -14,18 +14,18 @@ from course_hpc.measure import Record, time_call
 
 
 def thread_sweep(n: int, thread_counts: list[int], steps: int = 10, repeat: int = 5) -> list[dict[str, Any]]:
-    """Time ``heat.run(u0, steps, step=step_numba_parallel)`` once per thread count.
+    """Mide ``heat.run(u0, steps, step=step_numba_parallel)`` una vez por cantidad de hilos.
 
-    Requirements:
-    - check the result against ``heat.exact_discrete`` once per thread count
-      (``heat.default_tolerance``) and store ``correct`` in the record;
-    - set the thread count with ``numba.set_num_threads`` and record it in
-      ``params["threads"]``; params must also hold ``n`` and ``steps``;
-    - return ``Record(...).to_dict()`` for each thread count, in the given order;
-    - leave Numba's thread count as it was before the call, even if an error occurs.
+    Requisitos:
+    - verifique el resultado contra ``heat.exact_discrete`` una vez por cantidad de
+      hilos (``heat.default_tolerance``) y guarde ``correct`` en el registro;
+    - fije la cantidad de hilos con ``numba.set_num_threads`` y regístrela en
+      ``params["threads"]``; params también debe contener ``n`` y ``steps``;
+    - devuelva ``Record(...).to_dict()`` por cada cantidad de hilos, en el orden dado;
+    - deje la cantidad de hilos de Numba como estaba antes de la llamada, aunque ocurra un error.
     """
     raise NotImplementedError
 
 
-# Imports kept for the exercise.
+# Importaciones que se conservan para el ejercicio.
 _ = (numba, np, checks, Record, time_call)

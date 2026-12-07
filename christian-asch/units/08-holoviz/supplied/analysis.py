@@ -1,10 +1,11 @@
-"""Analysis functions shared by the lesson, the Panel explorer, and the exported figure.
+"""Funciones de análisis que comparten la lección, el explorador de Panel y la figura exportada.
 
-Views in this unit are built from these functions, so the interactive
-explorer, the static fallback, and the exported figure show the same numbers.
-Physical units live in ``holoviews.Dimension`` objects (``dimension``), not in
-hand-written axis labels: HoloViews then puts them on every axis, colour bar,
-and hover tooltip, for every plotting backend.
+Las vistas de esta unidad se construyen con estas funciones, así que el
+explorador interactivo, la alternativa estática y la figura exportada muestran
+los mismos números. Las unidades físicas viven en objetos
+``holoviews.Dimension`` (``dimension``), no en etiquetas de ejes escritas a
+mano: HoloViews las pone entonces en cada eje, barra de color y cuadro
+emergente, con cualquier backend de graficado.
 """
 
 from __future__ import annotations
@@ -22,12 +23,12 @@ import polars as pl
 
 from course_hpc import config, observations
 
-# Views here set options for both backends, which needs both registered.
-# Importing them (rather than calling hv.extension) also works outside a
-# notebook: under `panel serve`, in scripts, and in tests.
+# Las vistas de aquí fijan opciones para ambos backends, lo cual necesita que ambos estén registrados.
+# Importarlos (en lugar de llamar a hv.extension) también funciona fuera de un
+# cuaderno: con `panel serve`, en scripts y en pruebas.
 hv.Store.set_current_backend("bokeh")
 
-# column -> (label, unit); units as the generator documents them
+# columna -> (etiqueta, unidad); las unidades son las que documenta el generador
 VARIABLES: dict[str, tuple[str, str]] = {
     "temperature_c": ("Air temperature", "degC"),
     "relative_humidity_pct": ("Relative humidity", "%"),
@@ -40,7 +41,7 @@ SOFTWARE = ("numpy", "polars", "holoviews", "hvplot", "bokeh", "datashader", "pa
 
 
 def dataset(size: str = "small") -> Path:
-    """Generate (once) and return the directory of the synthetic observations of ``size``."""
+    """Genera (una vez) y devuelve el directorio de las observaciones sintéticas de tamaño ``size``."""
     path = config.data_dir() / "observations" / size
     observations.write_dataset(path, size=size)
     return path
@@ -51,11 +52,11 @@ def manifest(size: str = "small") -> dict[str, Any]:
 
 
 def load(size: str = "small", columns: Sequence[str] | None = None) -> pl.DataFrame:
-    """Observations joined with each station's region, name, and elevation.
+    """Observaciones unidas con la región, el nombre y la elevación de cada estación.
 
-    ``columns`` selects observation columns (``station_id``, ``time``, and
-    ``quality`` are always read); reading fewer columns of the larger sizes
-    saves both time and memory.
+    ``columns`` selecciona columnas de las observaciones (``station_id``, ``time``
+    y ``quality`` siempre se leen); leer menos columnas de los tamaños mayores
+    ahorra tiempo y memoria.
     """
     path = dataset(size)
     wanted = None
@@ -72,16 +73,16 @@ def load(size: str = "small", columns: Sequence[str] | None = None) -> pl.DataFr
 
 
 def dimension(variable: str, name: str | None = None) -> hv.Dimension:
-    """A dimension named ``name`` (default: the column) carrying the variable's label and unit."""
+    """Una dimensión llamada ``name`` (por defecto: la columna) que lleva la etiqueta y la unidad de la variable."""
     label, unit = VARIABLES[variable]
     return hv.Dimension(name or variable, label=label, unit=unit)
 
 
 def daily_summary(obs: pl.DataFrame, variable: str, region: str) -> pl.DataFrame:
-    """Daily mean, minimum, and maximum over all good readings of one region.
+    """Media, mínimo y máximo diarios de todas las lecturas buenas de una región.
 
-    ``count`` is the number of hourly readings behind each value: days with
-    sensor outages rest on fewer readings, and a reader should be able to see that.
+    ``count`` es la cantidad de lecturas horarias detrás de cada valor: los días
+    con caídas del sensor se apoyan en menos lecturas, y quien lee debe poder verlo.
     """
     return (
         obs.filter((pl.col("region") == region) & (pl.col("quality") == "good"))
@@ -97,7 +98,7 @@ def daily_summary(obs: pl.DataFrame, variable: str, region: str) -> pl.DataFrame
 
 
 def daily_view(obs: pl.DataFrame, variable: str, region: str) -> hv.Overlay:
-    """Daily mean as a line over the band between the daily minimum and maximum."""
+    """Media diaria como una línea sobre la banda entre el mínimo y el máximo diarios."""
     table = daily_summary(obs, variable, region)
     value = dimension(variable, "mean")
     band = hv.Area(
@@ -120,20 +121,21 @@ def daily_view(obs: pl.DataFrame, variable: str, region: str) -> hv.Overlay:
 
 
 def png_figure(obj: hv.core.Dimensioned, fig_size: float = 150, **options: Any) -> Any:
-    """Render a HoloViews object with the matplotlib backend: a static fallback image.
+    """Dibuja un objeto de HoloViews con el backend matplotlib: una imagen estática alternativa.
 
-    ``options`` are matplotlib-backend plot options for ``obj`` (``aspect``,
-    ``legend_position``, ...). The returned matplotlib figure displays as a PNG
-    in a notebook, so the figure survives in static copies (exported HTML, a
-    course website) that cannot run the JavaScript of the interactive Bokeh view.
+    ``options`` son opciones de graficado del backend matplotlib para ``obj``
+    (``aspect``, ``legend_position``, ...). La figura de matplotlib devuelta se
+    muestra como PNG en un cuaderno, así que la figura sobrevive en copias
+    estáticas (HTML exportado, un sitio web del curso) que no pueden ejecutar el
+    JavaScript de la vista interactiva de Bokeh.
     """
     import matplotlib.dates as mdates
 
     obj = obj.opts(fig_size=fig_size, **options, backend="matplotlib")
     fig = hv.render(obj, backend="matplotlib")
     for ax in fig.axes:
-        # Date ticks come out as full timestamps that overlap; whether HoloViews
-        # or pandas installed the formatter depends on the element type.
+        # Las marcas de fecha salen como marcas de tiempo completas que se traslapan; que HoloViews
+        # o pandas haya instalado el formateador depende del tipo de elemento.
         dates = (mdates.DateFormatter, mdates.AutoDateFormatter)
         if isinstance(ax.xaxis.get_major_formatter(), dates) or isinstance(
             ax.xaxis.get_major_locator(), mdates.DateLocator
@@ -145,7 +147,7 @@ def png_figure(obj: hv.core.Dimensioned, fig_size: float = 150, **options: Any) 
 
 
 def provenance(size: str, **extra: Any) -> dict[str, Any]:
-    """What a reader needs to regenerate a figure: data identity, software, selection."""
+    """Lo que alguien necesita para regenerar una figura: identidad de los datos, software, selección."""
     m = manifest(size)
     versions = {}
     for package in SOFTWARE:
