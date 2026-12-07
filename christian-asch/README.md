@@ -1,4 +1,4 @@
-# Python para HPC: cuatro sesiones (Kabré o Google Colab)
+# Python para HPC: cuatro sesiones (Kabré, Google Colab o su propia máquina)
 
 Material para cuatro sesiones de dos horas, cada una con lecciones en
 cuadernos que incluyen teoría, práctica y un ejercicio con verificación:
@@ -20,6 +20,14 @@ Agenda y preparación:
 | Código compartido (paso de calor, utilidades de medición, datos sintéticos) | `src/course_hpc/` |
 | Diapositivas de las sesiones 1 y 2 | `slides/02-cpu.pdf`, `slides/03-gpu.pdf` |
 | Repaso de NumPy | [`docs/numpy-refresher.md`](docs/numpy-refresher.md) |
+
+Hay tres formas de ejecutar las lecciones; elija una por sesión:
+
+| Opción | Úsela cuando | Preparación |
+|---|---|---|
+| [A: Kabré](#opción-a-kabré-open-ondemand) | tiene cuenta en Kabré; es la única con trabajadores de Dask en Slurm | una vez, unos cuatro minutos |
+| [B: Google Colab](#opción-b-google-colab) | no consigue una sesión en Kabré, o no quiere instalar nada | cerca de un minuto por cuaderno |
+| [C: su propia máquina](#opción-c-su-propia-máquina) | quiere conservar su trabajo y seguir después de la escuela | una vez, unos minutos |
 
 El texto de las lecciones está en español. Los nombres en el código, los
 mensajes que imprimen los programas y las salidas guardadas en los cuadernos
@@ -73,7 +81,6 @@ los ignora.
 
 ## Opción B: Google Colab
 
-Use esta opción cuando no pueda obtener una sesión de Jupyter en Kabré.
 Necesita una cuenta de Google y nada más.
 
 1. Abra <https://colab.research.google.com>, *Archivo > Subir cuaderno* (*File > Upload notebook*), y
@@ -96,20 +103,46 @@ conservar.
 
 ## Opción C: su propia máquina
 
-No se usa durante la escuela. Con [uv](https://docs.astral.sh/uv/)
-instalado, en este directorio:
+Use esta opción si prefiere trabajar en su computadora, durante la escuela o
+después. Necesita `git` y [uv](https://docs.astral.sh/uv/); uv instala
+Python 3.12 y todos los paquetes en una carpeta `.venv` dentro de este
+directorio, sin tocar el resto de su sistema.
 
-```bash
-uv sync --python 3.12 --extra sessions --extra local
-uv run jupyter lab
-```
+1. **Obtenga el repositorio de la escuela**, una sola vez:
 
-Abra una lección de `units/` y, cuando se le pida un kernel, elija
-*Python 3 (ipykernel)*. La lista de paquetes está en `pyproject.toml`.
+   ```bash
+   git clone https://gitlab.com/CNCA_CeNAT/HPCSchool2026.git
+   cd HPCSchool2026/christian-asch
+   ```
 
-En Linux con una GPU NVIDIA, agregue `--extra gpu` al primer comando:
-instala CuPy y la versión de JAX para CUDA que usa la sesión 2. Sin eso, las
-lecciones de JAX corren en la CPU y `03-gpu-concepts` no corre.
+2. **Instale el entorno**, una sola vez (unos minutos; la lista de paquetes
+   está en `pyproject.toml`):
+
+   ```bash
+   uv sync --python 3.12 --extra sessions --extra local
+   ```
+
+   Para la sesión 2 con GPU, en Linux con una GPU NVIDIA, agregue
+   `--extra gpu`: instala CuPy y la versión de JAX para CUDA (cerca de 7 GB
+   en total). Sin eso, las lecciones de JAX corren en la CPU y
+   `03-gpu-concepts` no corre; para esa lección use Kabré o Colab.
+3. **Inicie JupyterLab** en este directorio:
+
+   ```bash
+   uv run jupyter lab
+   ```
+
+4. **Abra una lección** (primero `units/01-cpu-numba/lesson.ipynb`) y,
+   cuando se le pida un kernel, elija *Python 3 (ipykernel)*. Donde el texto
+   de una lección dice kernel *Course (Python4HPC)*, en su máquina es este.
+
+Los comandos de las lecciones funcionan tal como están escritos, desde una
+terminal en este directorio:
+`uv run pytest units/01-cpu-numba --target exercises` verifica su trabajo.
+
+Diferencias con Kabré: las tablas de hilos llegan hasta los núcleos de su
+máquina; los trabajadores de Dask son procesos locales en lugar de trabajos
+de Slurm; los tiempos de GPU dependen de su tarjeta.
 
 El `README.md` de cada unidad lista sus secciones y ejercicios. Las
 soluciones se agregan a la carpeta `solutions/` de cada unidad después de su

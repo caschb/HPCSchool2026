@@ -1,4 +1,4 @@
-# Cuatro sesiones de dos horas (Kabré, con Google Colab como alternativa)
+# Cuatro sesiones de dos horas (Kabré, Google Colab o su propia máquina)
 
 Cuatro sesiones de una escuela de una semana cuyas demás sesiones imparten
 otras personas. Cada una es autocontenida: primero la teoría (diapositivas o
@@ -72,6 +72,7 @@ graficar), y se enseña desde el cuaderno.
 |---|---|
 | Kabré | Cada participante clona el repositorio de la escuela en `~/HPCSchool2026` y, en `christian-asch/`, ejecuta `00-setup-kabre.ipynb` una sola vez (unos cuatro minutos; instala Dask, Seaborn y los paquetes de HoloViz junto al entorno `Python4HPC` del sitio, que ya tiene Numba, CuPy y JAX). Kernel: *Course (Python4HPC)*. Vea el README de este directorio. |
 | Google Colab | Nada por adelantado. Cada lección tiene una copia en `colab/` cuya primera celda descarga el curso e instala lo que falta. |
+| Su propia máquina | Con `git` y uv instalados, clone el repositorio y ejecute `uv sync --python 3.12 --extra sessions --extra local` en `christian-asch/` (agregue `--extra gpu` en Linux con una GPU NVIDIA). Kernel: *Python 3 (ipykernel)*. Vea el README de este directorio. |
 
 Sesiones de Jupyter en Kabré, que conviene iniciar diez minutos antes de
 cada sesión:
@@ -88,12 +89,12 @@ cada sesión:
 La decisión se puede tomar por sesión y por participante; las lecciones son
 los mismos archivos.
 
-| Sesión | Recurso de Kabré que se puede agotar | En Colab |
-|---|---|---|
-| 1 | 8 CPU por participante en `kura` | Funciona, con 2 CPU: las tablas de hilos llegan solo a 2 hilos. Muestre las salidas con 8 núcleos guardadas en los cuadernos de Kabré y los registros de referencia de un nodo exclusivo que trae `02-cpu-threads`. |
-| 2 | GPU: 7 nodos L40S y 4 V100, compartidas por todas las personas cuyo trabajo cae en un nodo | Funciona en el entorno gratuito con T4; float64 es lento en una T4, como en la L40S. Un reparto razonable: participantes en parejas en Kabré y el resto en Colab. |
-| 3 | trabajos de trabajadores: 2 por participante, de 4 núcleos cada uno, además de la sesión de Jupyter | Las secciones 1 y 2 son iguales. La sección 3 corre con trabajadores locales en lugar de trabajos de Slurm; demuestre el clúster con trabajadores en Slurm desde la sesión de Kabré de quien imparte. |
-| 4 | poco (1-2 CPU por participante) | Funciona. |
+| Sesión | Recurso de Kabré que se puede agotar | En Colab | En su propia máquina |
+|---|---|---|---|
+| 1 | 8 CPU por participante en `kura` | Funciona, con 2 CPU: las tablas de hilos llegan solo a 2 hilos. Muestre las salidas con 8 núcleos guardadas en los cuadernos de Kabré y los registros de referencia de un nodo exclusivo que trae `02-cpu-threads`. | Funciona; las tablas de hilos llegan hasta los núcleos de la máquina. |
+| 2 | GPU: 7 nodos L40S y 4 V100, compartidas por todas las personas cuyo trabajo cae en un nodo | Funciona en el entorno gratuito con T4; float64 es lento en una T4, como en la L40S. Un reparto razonable: participantes en parejas en Kabré y el resto en Colab. | Con una GPU NVIDIA en Linux (`--extra gpu`), todo funciona. Sin ella, `04-jax-basics` y `05-jax-autodiff` corren en la CPU y `03-gpu-concepts` no corre. |
+| 3 | trabajos de trabajadores: 2 por participante, de 4 núcleos cada uno, además de la sesión de Jupyter | Las secciones 1 y 2 son iguales. La sección 3 corre con trabajadores locales en lugar de trabajos de Slurm; demuestre el clúster con trabajadores en Slurm desde la sesión de Kabré de quien imparte. | Igual que en Colab: trabajadores locales. |
+| 4 | poco (1-2 CPU por participante) | Funciona. | Funciona. |
 
 ## Hardware y condiciones de la entrega
 
