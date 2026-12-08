@@ -1,0 +1,28 @@
+#!/bin/bash
+# Stand-in for uv on Kabré course accounts. The lessons say `uv run <command>`;
+# here <command> runs in the environment that jobs/kabre/setup-ondemand.sh
+# built (its path is in ~/.config/python-dl-course/venv). That script installs
+# this file as ~/.local/bin/uv.
+set -eu
+if [ "${1:-}" != run ]; then
+    echo "uv stand-in: only 'uv run <command>' works here (uv itself is not installed)" >&2
+    exit 2
+fi
+shift
+# Drop uv's own options, including the ones that take a value.
+while [ $# -gt 0 ] && [ "${1#--}" != "$1" ]; do
+    case "$1" in --project | --python | --with | --group | --directory | --extra) shift ;; esac
+    shift
+done
+venv="$(cat "$HOME/.config/python-dl-course/venv" 2>/dev/null || true)"
+if [ -z "$venv" ] || [ ! -x "$venv/bin/python" ]; then
+    echo "uv stand-in: the course environment is missing; run: bash jobs/kabre/setup-ondemand.sh" >&2
+    exit 1
+fi
+unset PYTHONPATH
+# The course checkout this account set up (its MNIST cache and results/), even
+# when the environment is shared with other accounts.
+home="$(cat "$HOME/.config/python-dl-course/home" 2>/dev/null || true)"
+[ -n "$home" ] && export COURSE_HOME="$home"
+export VIRTUAL_ENV="$venv" PATH="$venv/bin:$PATH"
+exec "$@"

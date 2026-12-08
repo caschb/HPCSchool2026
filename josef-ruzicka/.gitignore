@@ -1,0 +1,17 @@
+.venv/
+uv.lock
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+results/
+cache/
+*.egg-info/
+slurm-*.out
+/dist/
+.colab/
+.colab-ready
+# written by the notebooks while running
+our_model.pt
+runs/
