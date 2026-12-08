@@ -1,0 +1,384 @@
+% Diapositivas de la sesión «PyTorch y Flax» (Escuela de HPC de Costa Rica 2026).
+% Mismo estilo que slides/02-cpu.pdf y slides/03-gpu.pdf de christian-asch:
+% Beamer metropolis, diagramas en TikZ, una frase clave por diapositiva.
+%
+%     lualatex pytorch-flax.tex   (dos veces)
+%
+% mnist-digits.png: 16 imágenes de MNIST (las primeras de cada dígito del conjunto de entrenamiento).
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme[numbering=counter,progressbar=none,sectionpage=progressbar]{metropolis}
+\usepackage{fontspec}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}
+\usepackage[spanish,es-noshorthands,es-nodecimaldot]{babel}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,decorations.pathreplacing,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{booktabs}
+\usepackage[most]{tcolorbox}
+
+\definecolor{cBlue}{HTML}{3D6FB6}
+\definecolor{cGreen}{HTML}{3E9A5B}
+\definecolor{cPurple}{HTML}{7B5AA6}
+\definecolor{cOrange}{HTML}{E07A3F}
+\definecolor{cRed}{HTML}{C0392B}
+\definecolor{cTake}{HTML}{C8561E}
+\definecolor{cGrey}{HTML}{7F8C8D}
+
+\tikzset{
+  box/.style={draw, rounded corners=2pt, thick, align=center, font=\small, inner sep=5pt},
+  bluebox/.style={box, draw=cBlue, fill=cBlue!22},
+  greenbox/.style={box, draw=cGreen, fill=cGreen!20},
+  purplebox/.style={box, draw=cPurple, fill=cPurple!22},
+  orangebox/.style={box, draw=cOrange, fill=cOrange!25},
+  arr/.style={-{Stealth[length=2.2mm]}, thick},
+  lbl/.style={font=\footnotesize, text=black!75, align=center},
+  neuron/.style={circle, draw=#1, fill=#1!22, thick, minimum size=5.5mm, inner sep=0pt},
+}
+
+% Una tarjeta con título de color, como los recuadros de las diapositivas de GPU.
+\newtcolorbox{card}[2][]{enhanced, nobeforeafter, box align=top, colback=#2!6, colframe=#2,
+  boxrule=0.8pt, arc=3pt, fonttitle=\bfseries\normalsize, coltitle=#2, colbacktitle=#2!6,
+  titlerule=0pt, halign title=center, toptitle=3pt, bottomtitle=0pt,
+  left=6pt, right=6pt, top=3pt, bottom=6pt, fontupper=\footnotesize, #1}
+% Código dentro de una tarjeta.
+\newtcolorbox{codebox}[1]{colback=white, colframe=#1!40, boxrule=0.4pt, arc=1pt,
+  left=4pt, right=3pt, top=2pt, bottom=2pt, fontupper=\fontsize{6.8}{8.6}\selectfont\ttfamily}
+\newcommand{\takeaway}[1]{\par\vfill\begin{center}\color{cTake}\bfseries #1\end{center}}
+\newcommand{\source}[1]{\par\vspace{2pt}{\centering\tiny\color{cGrey}#1\par}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ind}{\hspace*{0.9em}}
+
+\title{PyTorch y Flax}
+\subtitle{Una introducción breve a los frameworks de aprendizaje profundo}
+\author{Josef Ruzicka\\[3pt]{\scriptsize Escuela de HPC de Costa Rica 2026 \;\textbullet\; Kabré, CeNAT}}
+\date{8 de diciembre de 2026}
+
+\begin{document}
+
+\maketitle
+
+% ---------------------------------------------------------------------------
+\section{¿Qué es un framework de aprendizaje profundo?}
+
+\begin{frame}{Lo que no quiere escribir a mano}
+\vspace{4mm}
+\centering
+\begin{card}[title={Tensores}, width=0.31\textwidth, equal height group=m1, halign=center]{cBlue}
+arreglos como los de NumPy\\ que pueden vivir en la GPU\\[6pt]
+\code{torch.Tensor}\\ \code{jax.Array}
+\end{card}\hfill
+\begin{card}[title={Derivadas automáticas}, width=0.31\textwidth, equal height group=m1, halign=center]{cOrange}
+la derivada exacta de cualquier\\ cálculo hecho con esos arreglos\\[6pt]
+\code{loss.backward()}\\ \code{jax.grad(f)}
+\end{card}\hfill
+\begin{card}[title={Piezas listas}, width=0.31\textwidth, equal height group=m1, halign=center]{cPurple}
+capas, funciones de pérdida\\ y optimizadores listos\\[6pt]
+\code{torch.nn}, \code{torch.optim}\\ \code{flax.nnx}, \code{optax}
+\end{card}
+\vspace{5mm}
+
+{\small Sin un framework: escribir los kernels de GPU, derivar a mano cada capa, y volver a derivar\\ cada vez que cambia el modelo.\par}
+\takeaway{Un framework = NumPy en la GPU + derivadas automáticas + piezas listas}
+\end{frame}
+
+\begin{frame}{Los más usados}
+\vspace{3mm}
+\begin{card}[title={PyTorch}, width=0.31\textwidth, equal height group=f1, halign=flush left]{cBlue}
+Meta, 2016.\\[4pt]
+Se escribe como Python normal: cada línea se ejecuta al momento.\\[4pt]
+El más usado en investigación y en muchos modelos grandes.
+\end{card}\hfill
+\begin{card}[title={JAX + Flax}, width=0.31\textwidth, equal height group=f1, halign=flush left]{cPurple}
+Google, 2018.\\[4pt]
+JAX: NumPy que se puede derivar (\code{grad}) y compilar (\code{jit}).\\[4pt]
+Flax: la biblioteca de redes neuronales sobre JAX.
+\end{card}\hfill
+\begin{card}[title={TensorFlow / Keras}, width=0.31\textwidth, equal height group=f1, halign=flush left]{cGrey}
+Google, 2015.\\[4pt]
+Muy presente en la industria y en dispositivos móviles.\\[4pt]
+Keras: una interfaz de alto nivel.
+\end{card}
+\vspace{4mm}
+
+{\centering\small Las ideas son las mismas en todos: lo que se aprende en uno sirve en los demás.\par}
+\takeaway{Hoy: PyTorch y Flax, con el mismo problema}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\section{Redes neuronales, en breve}
+
+\begin{frame}{Una neurona}
+\begin{columns}[c]
+\begin{column}{0.58\textwidth}
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm]
+  \foreach \i/\y in {1/1.2, 2/0, 3/-1.2} {
+    \node[neuron=cBlue] (x\i) at (0,\y) {\scriptsize $x_\i$};
+    \draw[arr] (x\i) -- node[above, sloped, font=\scriptsize] {$w_\i$} (2.4,0);
+  }
+  \node[greenbox, minimum size=9mm] (s) at (2.8,0) {$\Sigma$};
+  \node[font=\scriptsize, above=1mm of s] {$+\,b$};
+  \node[orangebox] (r) at (4.6,0) {ReLU};
+  \node[neuron=cPurple] (y) at (6.2,0) {\scriptsize $y$};
+  \draw[arr] (s) -- (r); \draw[arr] (r) -- (y);
+\end{tikzpicture}
+\vspace{4mm}
+
+$y = \mathrm{ReLU}(w_1x_1 + w_2x_2 + w_3x_3 + b)$
+\end{column}
+\begin{column}{0.38\textwidth}
+\small
+\textbf{Suma ponderada:} cada entrada se multiplica por un \textbf{peso} $w_i$; se suma un \textbf{sesgo} $b$.\\[6pt]
+\textbf{Activación:} $\mathrm{ReLU}(z) = \max(0, z)$.\\ Sin ella, apilar capas sería lo mismo que tener una sola.\\[6pt]
+Los pesos y el sesgo son los \textbf{parámetros}: lo que la red aprende.
+\end{column}
+\end{columns}
+\takeaway{Una neurona: multiplicar, sumar y doblar}
+\end{frame}
+
+\begin{frame}{Una red totalmente conectada}
+\centering
+\begin{tikzpicture}[x=1cm, y=1cm]
+  % entrada
+  \foreach \i/\y in {1/1.6, 2/0.9, 3/0.2, 4/-1.6} { \node[neuron=cBlue] (a\i) at (0,\y) {}; }
+  \node at (0,-0.65) {$\vdots$};
+  % oculta
+  \foreach \i/\y in {1/1.25, 2/0.45, 3/-0.35, 4/-1.45} { \node[neuron=cGreen] (b\i) at (3,\y) {}; }
+  \node at (3,-0.85) {$\vdots$};
+  % salida
+  \foreach \i/\y/\d in {1/0.9/0, 2/0.2/1, 3/-1.0/9} { \node[neuron=cPurple] (c\i) at (6,\y) {\scriptsize \d}; }
+  \node at (6,-0.35) {$\vdots$};
+  \foreach \u in {1,...,4} { \foreach \v in {1,...,4} { \draw[cGrey!70] (a\u) -- (b\v); } }
+  \foreach \u in {1,...,4} { \foreach \v in {1,...,3} { \draw[cGrey!70] (b\u) -- (c\v); } }
+  \node[lbl, below] at (0,-2.0) {784 píxeles};
+  \node[lbl, below] at (3,-2.0) {128 neuronas\\ + ReLU};
+  \node[lbl, below] at (6,-2.0) {10 puntajes\\ (uno por dígito)};
+  \node[font=\small, anchor=west] at (7.3,0.8) {$h = \mathrm{ReLU}(W_1\,x + b_1)$};
+  \node[font=\small, anchor=west] at (7.3,0.0) {$\text{puntajes} = W_2\,h + b_2$};
+  \node[font=\small, anchor=west, text width=5.2cm] at (7.3,-1.1) {predicción: el dígito con el puntaje más alto};
+\end{tikzpicture}
+\vspace{3mm}
+
+{\small Cada línea es un peso: $784\times128 + 128\times10$ pesos, más los sesgos: \textbf{101\,770 parámetros}.\\ Una capa entera es una \textbf{multiplicación de matrices}: justo lo que una GPU hace rápido.\par}
+\takeaway{Totalmente conectada: cada neurona ve todas las salidas de la capa anterior}
+\end{frame}
+
+\begin{frame}{Aprender = ajustar los pesos}
+\begin{columns}[c]
+\begin{column}{0.45\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=6.2cm, height=4.8cm, xmin=-0.2, xmax=4.2, ymin=0, ymax=4.6,
+  xlabel={un peso $w$}, ylabel={pérdida}, xtick=\empty, ytick=\empty, axis lines=left,
+  label style={font=\small}]
+  \addplot[very thick, cBlue, domain=-0.1:4.1, samples=60] {0.25*(x-3)^2 + 0.3};
+  \addplot[only marks, mark=*, mark size=2.2pt, cOrange] coordinates {(0.1,2.40) (0.97,1.33) (1.58,0.80) (2.01,0.55) (2.30,0.42)};
+  \draw[-{Stealth[length=2mm]}, cOrange, thick] (axis cs:0.1,2.40) -- (axis cs:0.97,1.33);
+  \draw[-{Stealth[length=2mm]}, cOrange, thick] (axis cs:0.97,1.33) -- (axis cs:1.58,0.80);
+  \draw[-{Stealth[length=2mm]}, cOrange, thick] (axis cs:1.58,0.80) -- (axis cs:2.01,0.55);
+  \draw[-{Stealth[length=2mm]}, cOrange, thick] (axis cs:2.01,0.55) -- (axis cs:2.30,0.42);
+\end{axis}
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.52\textwidth}
+\small
+\textbf{1. La pérdida} mide cuánto se equivoca la red en un lote de ejemplos (para clasificar: la entropía cruzada).\\[6pt]
+\textbf{2. El gradiente} $\partial L/\partial w$ dice hacia dónde crece la pérdida para cada peso. El framework lo calcula: \textbf{autograd}.\\[6pt]
+\textbf{3. Un paso} en dirección contraria:
+\[ w \;\leftarrow\; w - \eta\,\frac{\partial L}{\partial w} \]
+$\eta$ es la \textbf{tasa de aprendizaje}: el tamaño del paso.\\[4pt]
+Repetir con muchos lotes: eso es entrenar.
+\end{column}
+\end{columns}
+\takeaway{Descenso de gradiente: bajar la pérdida paso a paso}
+\end{frame}
+
+\begin{frame}{El ciclo de entrenamiento: cinco pasos}
+\centering
+\begin{tikzpicture}
+  \foreach \i/\t/\s/\c in {
+      0/{1. mover datos}/{lote al dispositivo}/bluebox,
+      1/{2. predecir}/{\code{logits = model(x)}}/bluebox,
+      2/{3. pérdida}/{\code{loss(logits, y)}}/bluebox,
+      3/{4. gradientes}/{\textbf{autograd}}/orangebox,
+      4/{5. actualizar}/{el optimizador cambia los pesos}/purplebox} {
+    \node[\c, minimum width=2.15cm, minimum height=1.25cm, text width=2.0cm] (n\i) at (\i*2.55, 0)
+      {\textbf{\t}\\[2pt]{\scriptsize \s}};
+  }
+  \foreach \i [evaluate=\i as \j using int(\i+1)] in {0,...,3} { \draw[arr] (n\i) -- (n\j); }
+  \draw[arr, cGrey] (n4.south) -- ++(0,-0.55) -| node[pos=0.25, below, lbl] {siguiente lote: repetir; una pasada por todos los datos es una \textbf{época}} (n0.south);
+\end{tikzpicture}
+\vspace{4mm}
+
+{\small Igual en PyTorch y en Flax. Cambia \emph{cómo} se piden los gradientes (paso 4)\\ y si el paso se ejecuta línea por línea o como un programa compilado.}
+\takeaway{Los ejercicios de hoy son estos cinco pasos, escritos dos veces}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\section{PyTorch y Flax, en breve}
+
+\begin{frame}[fragile]{El mismo modelo en las dos bibliotecas}
+\vspace{2mm}
+\begin{card}[title={PyTorch}, width=0.495\textwidth, equal height group=g1, left=3pt, right=3pt]{cBlue}
+\begin{codebox}{cBlue}
+class MLP(nn.Module):\\
+\ind def \_\_init\_\_(self):\\
+\ind\ind super().\_\_init\_\_()\\
+\ind\ind self.layer1 = nn.Linear(784, 128)\\
+\ind\ind self.layer2 = nn.Linear(128, 10)\\[3pt]
+\ind def forward(self, x):\\
+\ind\ind h = torch.relu(self.layer1(x))\\
+\ind\ind return self.layer2(h)\\[3pt]
+model = MLP().to(device)
+\end{codebox}
+\vspace{2pt}
+{\centering el dispositivo se elige a mano: \code{.to(device)}\par}
+\end{card}\hfill
+\begin{card}[title={Flax NNX}, width=0.495\textwidth, equal height group=g1, left=3pt, right=3pt]{cPurple}
+\begin{codebox}{cPurple}
+class MLP(nnx.Module):\\
+\ind def \_\_init\_\_(self, *, rngs):\\
+\mbox{\ind\ind self.layer1 = nnx.Linear(784, 128, rngs=rngs)}\\
+\mbox{\ind\ind self.layer2 = nnx.Linear(128, 10, rngs=rngs)}\\[3pt]
+\ind def \_\_call\_\_(self, x):\\
+\ind\ind h = nnx.relu(self.layer1(x))\\
+\ind\ind return self.layer2(h)\\[3pt]
+\mbox{}\\
+model = MLP(rngs=nnx.Rngs(0))
+\end{codebox}
+\vspace{2pt}
+{\centering la aleatoriedad es explícita: \code{rngs}\par}
+\end{card}
+\takeaway{Casi línea por línea igual: una clase con sus capas y su cálculo}
+\end{frame}
+
+\begin{frame}[fragile]{El mismo paso de entrenamiento}
+\vspace{2mm}
+\begin{card}[title={PyTorch: derivar hacia atrás}, width=0.495\textwidth, equal height group=g2, left=3pt, right=3pt]{cBlue}
+\begin{codebox}{cBlue}
+logits = model(x)\\
+loss = loss\_fn(logits, y)\\
+optimizer.zero\_grad()\\
+loss.backward()\ \ \ \ \# llena p.grad\\
+optimizer.step()
+\end{codebox}
+\vspace{2pt}
+{\centering se ejecuta \textbf{línea por línea}, al momento\par}
+\end{card}\hfill
+\begin{card}[title={Flax: transformar una función}, width=0.495\textwidth, equal height group=g2, left=3pt, right=3pt]{cPurple}
+\begin{codebox}{cPurple}
+def loss\_fn(model, x, y):\\
+\ind return cross\_entropy(model(x), y)\\[3pt]
+@nnx.jit\ \ \# compilar el paso entero\\
+def train\_step(model, optimizer, x, y):\\
+\ind grad\_fn = nnx.value\_and\_grad(loss\_fn)\\
+\ind loss, grads = grad\_fn(model, x, y)\\
+\ind optimizer.update(model, grads)\\
+\ind return loss
+\end{codebox}
+\vspace{2pt}
+{\centering se \textbf{compila} una vez y se reutiliza\par}
+\end{card}
+\takeaway{PyTorch registra lo que pasó; JAX transforma lo que se va a calcular}
+\end{frame}
+
+\begin{frame}{Ejecución inmediata frente a compilada}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  % PyTorch eager
+  \node[anchor=west, font=\bfseries\small, text=cBlue] at (-0.4,3.35) {PyTorch (inmediata)};
+  \node[lbl, anchor=east] at (0.9,2.75) {Python};
+  \node[lbl, anchor=east] at (0.9,2.05) {GPU};
+  \draw[cGrey] (1,2.75) -- (9.0,2.75); \draw[cGrey] (1,2.05) -- (9.0,2.05);
+  \foreach \x/\t in {1.2/matmul,2.75/relu,4.3/matmul,5.85/pérdida,7.4/backward} {
+    \node[bluebox, font=\scriptsize, minimum width=1.3cm, inner sep=2pt] (o) at (\x+0.65,2.75) {\t};
+    \node[purplebox, minimum width=0.7cm, minimum height=0.3cm, inner sep=0pt] (k) at (\x+1.0,2.05) {};
+    \draw[arr, thin] (o.south) -- (k.north);
+  }
+  \node[lbl, anchor=west, text width=3.4cm] at (9.2,2.4) {un lanzamiento por operación, decidido línea por línea};
+  % JAX jit
+  \node[anchor=west, font=\bfseries\small, text=cPurple] at (-0.4,1.2) {JAX + \code{jit} (compilada)};
+  \node[lbl, anchor=east] at (0.9,0.6) {Python};
+  \node[lbl, anchor=east] at (0.9,-0.1) {GPU};
+  \draw[cGrey] (1,0.6) -- (12.6,0.6); \draw[cGrey] (1,-0.1) -- (12.6,-0.1);
+  \node[orangebox, font=\scriptsize, minimum width=3.6cm, inner sep=2pt] (tr) at (3.1,0.6) {1.ª llamada: trazar y compilar (XLA)};
+  \node[purplebox, font=\scriptsize, minimum width=1.5cm, inner sep=2pt] (p1) at (5.85,-0.1) {un programa};
+  \draw[arr, thin] (tr.south east) -- (p1.north);
+  \node[bluebox, font=\scriptsize, inner sep=2pt] (c2) at (7.6,0.6) {llamar};
+  \node[purplebox, font=\scriptsize, minimum width=1.5cm, inner sep=2pt] (p2) at (8.3,-0.1) {un programa};
+  \draw[arr, thin] (c2.south) -- (p2.north);
+  \node[bluebox, font=\scriptsize, inner sep=2pt] (c3) at (10.1,0.6) {llamar};
+  \node[purplebox, font=\scriptsize, minimum width=1.5cm, inner sep=2pt] (p3) at (10.8,-0.1) {un programa};
+  \draw[arr, thin] (c3.south) -- (p3.north);
+  \draw[decorate, decoration={brace, mirror, amplitude=4pt}, thick, cOrange] (1.3,-0.45) -- (4.9,-0.45)
+     node[midway, below=4pt, lbl, text=cOrange] {se paga una vez por forma y tipo};
+  \draw[-{Stealth}, thick, cGrey] (1,-1.15) -- (12.6,-1.15) node[right, lbl] {tiempo};
+\end{tikzpicture}
+\takeaway{Compilar cuesta al principio y ahorra en cada llamada siguiente: ¿cuál gana? Lo medimos}
+\end{frame}
+
+\begin{frame}{Mapa PyTorch \texorpdfstring{$\leftrightarrow$}{<->} Flax NNX}
+\vspace{4mm}\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & \textcolor{cBlue}{\textbf{PyTorch}} & \textcolor{cPurple}{\textbf{Flax NNX}} \\
+\midrule
+Un modelo & \code{nn.Module}, método \code{forward} & \code{nnx.Module}, método \code{\_\_call\_\_} \\
+Una capa & \code{nn.Linear(784, 128)} & \code{nnx.Linear(784, 128, rngs=rngs)} \\
+Aleatoriedad & semilla global & \textbf{explícita}: \code{rngs=nnx.Rngs(0)} \\
+Dispositivo & \code{.to(device)}, a mano & automático (la GPU, si hay una) \\
+Gradientes & \code{loss.backward()} (se acumulan) & \code{nnx.value\_and\_grad(loss\_fn)} \\
+Optimizador & \code{torch.optim.Adam(params)} & \code{nnx.Optimizer(model, optax.adam(lr), ...)} \\
+Compilar & opcional: \code{torch.compile} & lo normal: \code{@nnx.jit} \\
+\bottomrule
+\end{tabular}
+\takeaway{Las mismas ideas con otros nombres}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\section{A los cuadernos}
+
+\begin{frame}{El problema: reconocer dígitos escritos a mano}
+\centering
+\includegraphics[width=0.78\textwidth]{mnist-digits.png}
+\source{MNIST: 60\,000 imágenes para entrenar y 10\,000 para probar, de $28\times28$ píxeles}
+\vspace{2mm}
+\begin{tikzpicture}[node distance=7mm]
+  \node[bluebox] (x) {imagen\\ \footnotesize 784 números};
+  \node[purplebox, right=of x] (h) {capa oculta\\ \footnotesize 128 + ReLU};
+  \node[greenbox, right=of h] (o) {10 puntajes\\ \footnotesize uno por dígito};
+  \node[orangebox, right=of o] (p) {predicción\\ \footnotesize el mayor};
+  \draw[arr] (x) -- (h); \draw[arr] (h) -- (o); \draw[arr] (o) -- (p);
+\end{tikzpicture}
+\takeaway{Un problema clásico y pequeño: lo importante es entender cada pieza}
+\end{frame}
+
+\begin{frame}{Lo que vamos a hacer}
+\vspace{2mm}
+\begin{card}[title={\code{01-pytorch}\quad 45 min}, width=0.485\textwidth, equal height group=s1]{cBlue}
+1. los datos: MNIST\\[2pt]
+2. tensores \textcolor{cOrange}{(ejercicio 1)}\\[2pt]
+3. autograd \textcolor{cOrange}{(ejercicio 2)}\\[2pt]
+4. un modelo: \code{nn.Module} \textcolor{cOrange}{(ejercicio 3)}\\[2pt]
+5. el ciclo de entrenamiento \textcolor{cOrange}{(ejercicio 4)}\\[2pt]
+6. medir en la GPU
+\end{card}\hfill
+\begin{card}[title={\code{02-flax}\quad 45 min}, width=0.485\textwidth, equal height group=s1]{cPurple}
+1. los mismos datos\\[2pt]
+2. derivar con \code{jax.grad} \textcolor{cOrange}{(ejercicio 1)}\\[2pt]
+3. el modelo en Flax NNX \textcolor{cOrange}{(ejercicio 2)}\\[2pt]
+4. el paso compilado \textcolor{cOrange}{(ejercicio 3)}\\[2pt]
+5. qué se compila, y cuándo\\[2pt]
+6. medir y \textbf{comparar} con PyTorch
+\end{card}
+\vspace{2mm}
+
+{\centering\footnotesize Abra \code{units/01-pytorch/lesson.ipynb} \;\textbullet\; kernel \textbf{DL (PyTorch y Flax)} \;\textbullet\; \code{colab/} es solo para Colab\\[2pt]
+Complete las líneas \code{\# TODO}; la celda siguiente dice «correcto» o da una pista\\[2pt]
+¿Le sobra tiempo? \code{units/03-extra}: una red convolucional y qué dígitos se confunden\par}
+\takeaway{Haga las dos lecciones en la misma máquina: la comparación lo exige}
+\end{frame}
+
+\end{document}

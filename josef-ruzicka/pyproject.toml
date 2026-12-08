@@ -1,0 +1,72 @@
+# The shared `course-dl` package of the PyTorch and Flax session, and the one
+# list of what its lessons need. On Kabré and Google Colab it is installed with
+# pip on top of Colab's Python, with the `sessions` extra
+# (scripts/setup-colab.sh). On Kabré (jobs/kabre/setup-ondemand.sh) and on your
+# own machine (README, option C), `uv sync --extra sessions --extra local`
+# builds a complete environment, with `--extra gpu` for an NVIDIA GPU.
+#
+# The distribution and import names (`course-dl` / `course_dl`) differ from the
+# JAX session's `course-hpc` / `course_hpc`, so both folders can be installed in
+# the same account without replacing each other.
+
+[project]
+name = "course-dl"
+version = "0.1.0"
+description = "Shared data, measurement helpers, and checks for the PyTorch and Flax session"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["numpy>=2.0"]
+
+[project.optional-dependencies]
+# What the lessons need on top of Google Colab's runtime, which has NumPy,
+# Matplotlib, PyTorch and a JAX built for its GPU, so none of those is named
+# here: naming them could make pip replace Colab's GPU builds. Flax and Optax
+# are pure Python on top of JAX. setup-colab.sh pins Colab's jax/jaxlib/torch
+# while installing this extra, so that pip fails loudly instead of swapping them.
+sessions = [
+    "pytest>=8.3",
+    "flax>=0.12",
+    "optax>=0.2",
+]
+# What Colab provides and a uv environment (Kabré, your own machine) must install.
+local = [
+    "torch>=2.4",
+    "jax>=0.5",
+    "matplotlib>=3.9",
+    "jupyterlab>=4.3",
+    "ipykernel>=6.29",
+    "ipywidgets>=8.1",
+    "ruff>=0.11",
+]
+# For an NVIDIA GPU on Linux (Kabré's nukwa nodes, or your own machine). The
+# PyTorch wheels from PyPI already bundle CUDA 13; JAX needs its CUDA 13 extra,
+# so both share one set of CUDA libraries. Only the driver comes from the
+# machine, and it must support CUDA 13 (NVIDIA driver 580 or newer).
+gpu = [
+    "jax[cuda13]>=0.7",
+]
+
+[project.scripts]
+course-dl = "course_dl.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.8,<0.13"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+# The lessons are notebooks with deliberate blanks (`...`), so ruff skips them.
+extend-exclude = ["*.ipynb"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "NPY", "SIM", "RUF"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--import-mode=importlib", "-ra"]
+markers = [
+    "gpu: needs an NVIDIA GPU",
+    "slow: takes more than a few seconds",
+]
