@@ -1,0 +1,16 @@
+# Paquetes del entorno RAPIDS de la lección (CUDA 12). Verificado el 2026-12-07
+# en Kabré (nukwa, V100, driver 570 / CUDA 12.8): 3.7 GiB de descarga, 6.6 GB
+# instalado. No use los paquetes -cu13: necesitan driver >= 580 y no soportan V100.
+cudf-cu12==26.10.*
+cuml-cu12==26.10.*
+# cuML 26.10 trae Treelite 4.7 compilado; con treelite 4.8 cada predicción de
+# Random Forest imprime un aviso de versión (parte 2).
+treelite==4.7.*
+# Motor GPU de Polars; fija polars a 1.x (cudf-polars 26.10 no acepta polars 2).
+cudf-polars-cu12==26.10.*
+polars
+scikit-learn
+pandas
+pyarrow
+matplotlib
+ipykernel
