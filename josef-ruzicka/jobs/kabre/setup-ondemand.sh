@@ -31,7 +31,7 @@ cd "$(dirname "$0")/../.."
 course_dir="$(pwd)"
 echo "== $(date -Is) on $(hostname): course at $course_dir"
 
-data_dir="${COURSE_DATA_DIR:-/data/$USER}"
+data_dir="${COURSE_DATA_DIR:-/home/$USER}"
 base="$data_dir/python-dl-course"
 venv="${COURSE_VENV:-$base/venv}"
 # A PYTHONPATH or a uv setting from the login environment (some point at
