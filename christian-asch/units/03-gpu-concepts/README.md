@@ -29,6 +29,7 @@ No hace falta ningún archivo producido por otra unidad: el código inicial, los
 | Muchos trabajadores lentos, lanzados desde la CPU | 10 | básico | `#execution-model` |
 | La memoria del dispositivo y el costo de llegar a ella | 10 | básico | `#memory-and-transfers` |
 | La precisión también es una decisión de hardware | 5 | básico | `#precision` |
+| Qué está haciendo realmente la simulación | — | básico | `#simulation-visualisation` |
 
 ## Ejercicios
 

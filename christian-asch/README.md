@@ -19,6 +19,7 @@ Agenda y preparación:
 | Las mismas lecciones para Google Colab | `colab/<unidad>.ipynb` |
 | Código compartido (paso de calor, utilidades de medición, datos sintéticos) | `src/course_hpc/` |
 | Diapositivas de las sesiones 1 y 2 | `slides/02-cpu.pdf`, `slides/03-gpu.pdf` |
+| Introducción a JAX, después del cuaderno de CuPy | [PDF](slides/04-jax.pdf), [fuente Beamer](slides/04-jax.tex) |
 | Repaso de NumPy | [`docs/numpy-refresher.md`](docs/numpy-refresher.md) |
 
 Hay tres formas de ejecutar las lecciones; elija una por sesión:
