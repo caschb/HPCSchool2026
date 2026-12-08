@@ -7,7 +7,7 @@ cuadernos que incluyen teoría, práctica y un ejercicio con verificación:
 |---|---|
 | 1. Computación intranodo, teoría y Numba (lunes 11:00-13:00) | `units/01-cpu-numba`, `units/02-cpu-threads` |
 | 2. Computación acelerada, teoría y JAX (martes 08:30-10:30) | `units/03-gpu-concepts`, `units/04-jax-basics`, `units/05-jax-autodiff` |
-| 3. Dask (miércoles 11:00-13:00) | `units/06-dask` |
+| 3. Dask y PyTorch (miércoles 11:00-13:00) | `units/06-dask` |
 | 4. Visualización científica (jueves 11:00-13:00) | `units/07-seaborn`, `units/08-holoviz` |
 
 Agenda y preparación:
@@ -17,7 +17,7 @@ Agenda y preparación:
 |---|---|
 | Lecciones (cuaderno, ejercicios, verificaciones) | `units/<unidad>/`, una carpeta por lección |
 | Las mismas lecciones para Google Colab | `colab/<unidad>.ipynb` |
-| Código compartido (paso de calor, utilidades de medición, datos sintéticos) | `src/course_hpc/` |
+| Código compartido (paso de calor, utilidades de medición, datos sintéticos, el clasificador de MNIST de la sesión 3) | `src/course_hpc/` |
 | Diapositivas de las sesiones 1 y 2 | `slides/02-cpu.pdf`, `slides/03-gpu.pdf` |
 | Introducción a JAX, después del cuaderno de CuPy | [PDF](slides/04-jax.pdf), [fuente Beamer](slides/04-jax.tex) |
 | Repaso de NumPy | [`docs/numpy-refresher.md`](docs/numpy-refresher.md) |
@@ -26,7 +26,7 @@ Hay tres formas de ejecutar las lecciones; elija una por sesión:
 
 | Opción | Úsela cuando | Preparación |
 |---|---|---|
-| [A: Kabré](#opción-a-kabré-open-ondemand) | tiene cuenta en Kabré; es la única con trabajadores de Dask en Slurm | una vez, unos cuatro minutos |
+| [A: Kabré](#opción-a-kabré-open-ondemand) | tiene cuenta en Kabré; es la única con trabajadores de Dask en Slurm | una vez, unos cinco minutos |
 | [B: Google Colab](#opción-b-google-colab) | no consigue una sesión en Kabré, o no quiere instalar nada | cerca de un minuto por cuaderno |
 | [C: su propia máquina](#opción-c-su-propia-máquina) | quiere conservar su trabajo y seguir después de la escuela | una vez, unos minutos |
 

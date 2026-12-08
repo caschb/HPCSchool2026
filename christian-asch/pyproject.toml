@@ -39,7 +39,9 @@ sessions = [
 ]
 # What Kabré and Colab provide and your own machine may not. Kept apart from
 # `sessions` so that the site installs never replace the site's own builds.
+# (Kabré's Python4HPC has no PyTorch: setup-ondemand.sh installs a CPU build.)
 local = [
+    "torch>=2.4",
     "numba>=0.61",
     "scipy>=1.14",
     "matplotlib>=3.9",
@@ -56,6 +58,16 @@ gpu = [
     "cupy-cuda12x[ctk]>=13.4",
     "jax[cuda12]>=0.5",
 ]
+
+# The Dask lesson trains on the CPU only. On Linux, PyPI's torch bundles CUDA
+# (several GB); the CPU build from PyTorch's own index is about 200 MB.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
 
 [project.scripts]
 course-hpc = "course_hpc.cli:main"

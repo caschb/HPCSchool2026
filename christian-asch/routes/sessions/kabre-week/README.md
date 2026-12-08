@@ -9,7 +9,7 @@ cuaderno con un ejercicio con verificación.
 |---|---|---|
 | 1. Computación intranodo, teoría y Numba | lunes 11:00-13:00 | un paso de calor compilado y paralelo, y un barrido de hilos que muestra dónde deja de escalar |
 | 2. Computación acelerada, teoría y JAX | martes 08:30-10:30 | un solucionador compilado con jit con una comparación CPU/GPU validada, y un parámetro ajustado por diferenciación automática |
-| 3. Dask | miércoles 11:00-13:00 | un barrido de parámetros verificado con trabajadores de Dask y una elección medida del tamaño de las tareas |
+| 3. Dask y PyTorch | miércoles 11:00-13:00 | un barrido de hiperparámetros de un clasificador de PyTorch, verificado, con trabajadores de Dask y una elección medida del tamaño de las tareas |
 | 4. Visualización científica (Seaborn, HoloViews) | jueves 11:00-13:00 | una figura estadística cuya banda está nombrada, y una vista interactiva exportada con su procedencia |
 
 ## Público y requisitos previos
@@ -42,11 +42,24 @@ sus datos de referencia.
 
 Al terminar el cuaderno de CuPy, presente [Simulación científica con JAX](../../../slides/04-jax.pdf) como introducción a los dos cuadernos de JAX.
 
-**Sesión 3 - miércoles: Dask** (11:00-13:00)
+**Sesión 3 - miércoles: Dask y PyTorch** (11:00-13:00)
 
 | Hora | Min | Actividad | Material |
 |---|---:|---|---|
-| 11:00-13:00 | 120 | Dask: grafos de tareas y un barrido de parámetros con trabajadores en Slurm | [`06-dask`](../../../units/06-dask/README.md): Grafos de tareas, bloques y cuándo basta un arreglo de trabajos; Un clúster local y el tamaño de una tarea; Un barrido de parámetros con trabajadores en Slurm; Comparar, rendir cuentas de los recursos y limpiar |
+| 11:00-13:00 | 120 | Dask y PyTorch: grafos de tareas y un barrido de hiperparámetros con trabajadores en Slurm | [`06-dask`](../../../units/06-dask/README.md): Grafos de tareas, bloques y cuándo basta un arreglo de trabajos; Un clúster local y el tamaño de una tarea; Un barrido de hiperparámetros con trabajadores en Slurm; Comparar, rendir cuentas de los recursos y limpiar |
+
+**La sesión 3 se trabaja en Google Colab**: `colab/06-dask.ipynb`, subido a
+Colab con el entorno de ejecución por defecto (CPU; no hace falta GPU). Colab
+ya trae PyTorch, y la primera celda instala Dask. Con las 2 CPU de Colab, la
+sección 3 corre con trabajadores locales; el barrido completo tarda uno o
+dos minutos. Quien imparte puede mostrar los trabajadores en Slurm desde
+Kabré.
+
+La lección sigue funcionando en Kabré, para quien quiera probar los
+trabajadores en Slurm después: actualice el repositorio
+(`cd ~/HPCSchool2026 && git pull`) y vuelva a ejecutar
+`christian-asch/00-setup-kabre.ipynb`, que ahora también instala PyTorch
+para CPU (cerca de 1 GB en el directorio personal; un minuto más).
 
 **Sesión 4 - jueves: Visualización científica (Seaborn, HoloViews)** (11:00-13:00)
 
@@ -72,7 +85,7 @@ graficar), y se enseña desde el cuaderno.
 
 | Dónde | Preparación |
 |---|---|
-| Kabré | Cada participante clona el repositorio de la escuela en `~/HPCSchool2026` y, en `christian-asch/`, ejecuta `00-setup-kabre.ipynb` una sola vez (unos cuatro minutos; instala Dask, Seaborn y los paquetes de HoloViz junto al entorno `Python4HPC` del sitio, que ya tiene Numba, CuPy y JAX). Kernel: *Course (Python4HPC)*. Vea el README de este directorio. |
+| Kabré | Cada participante clona el repositorio de la escuela en `~/HPCSchool2026` y, en `christian-asch/`, ejecuta `00-setup-kabre.ipynb` una sola vez (unos cinco minutos; instala Dask, PyTorch para CPU, Seaborn y los paquetes de HoloViz junto al entorno `Python4HPC` del sitio, que ya tiene Numba, CuPy y JAX). Kernel: *Course (Python4HPC)*. Vea el README de este directorio. |
 | Google Colab | Nada por adelantado. Cada lección tiene una copia en `colab/` cuya primera celda descarga el curso e instala lo que falta. |
 | Su propia máquina | Con `git` y uv instalados, clone el repositorio y ejecute `uv sync --python 3.12 --extra sessions --extra local` en `christian-asch/` (agregue `--extra gpu` en Linux con una GPU NVIDIA). Kernel: *Python 3 (ipykernel)*. Vea el README de este directorio. |
 
@@ -83,7 +96,7 @@ cada sesión:
 |---|---|---|---|---|
 | 1 | `kura` | 8 | 16 GB | 3 |
 | 2 | `nukwa-l40s` o `nukwa-v100` | 4 | 16 GB | 3 |
-| 3 | `kura` | 4 | 16 GB | 3 |
+| 3 | `kura` (opcional: la sesión 3 se trabaja en Colab) | 4 | 16 GB | 3 |
 | 4 | `kura` | 2 | 8 GB | 3 |
 
 ## Cuando los recursos de Kabré no alcanzan
@@ -95,7 +108,7 @@ los mismos archivos.
 |---|---|---|---|
 | 1 | 8 CPU por participante en `kura` | Funciona, con 2 CPU: las tablas de hilos llegan solo a 2 hilos. Muestre las salidas con 8 núcleos guardadas en los cuadernos de Kabré y los registros de referencia de un nodo exclusivo que trae `02-cpu-threads`. | Funciona; las tablas de hilos llegan hasta los núcleos de la máquina. |
 | 2 | GPU: 7 nodos L40S y 4 V100, compartidas por todas las personas cuyo trabajo cae en un nodo | Funciona en el entorno gratuito con T4; float64 es lento en una T4, como en la L40S. Un reparto razonable: participantes en parejas en Kabré y el resto en Colab. | Con una GPU NVIDIA en Linux (`--extra gpu`), todo funciona. Sin ella, `04-jax-basics` y `05-jax-autodiff` corren en la CPU y `03-gpu-concepts` no corre. |
-| 3 | trabajos de trabajadores: 2 por participante, de 4 núcleos cada uno, además de la sesión de Jupyter | Las secciones 1 y 2 son iguales. La sección 3 corre con trabajadores locales en lugar de trabajos de Slurm; demuestre el clúster con trabajadores en Slurm desde la sesión de Kabré de quien imparte. | Igual que en Colab: trabajadores locales. |
+| 3 | trabajos de trabajadores: 2 por participante, de 4 núcleos cada uno, además de la sesión de Jupyter | Las secciones 1 y 2 son iguales (Colab ya trae PyTorch). La sección 3 corre con 2 trabajadores locales en lugar de trabajos de Slurm; el barrido tarda más. Demuestre el clúster con trabajadores en Slurm desde la sesión de Kabré de quien imparte. | Igual que en Colab: trabajadores locales, uno por núcleo hasta cuatro. |
 | 4 | poco (1-2 CPU por participante) | Funciona. | Funciona. |
 
 ## Hardware y condiciones de la entrega
@@ -118,7 +131,9 @@ Todo lo que se nombra aquí está en este directorio.
   `units/04-jax-basics/exercises/jax_heat.py`; la comparación CPU/GPU de
   `04-jax-basics` en otra GPU (`colab/04-jax-basics.ipynb` en una T4).
 - Sesión 3: las preguntas finales de `units/06-dask/lesson.ipynb`, incluida
-  la de si el barrido pudo haber sido un arreglo de trabajos de Slurm.
+  la de si el barrido pudo haber sido un arreglo de trabajos de Slurm; un
+  barrido más fino alrededor del mejor modelo, con varias semillas por
+  configuración.
 - Sesión 4: el conjunto de datos `large` en la sección 3 de `08-holoviz`; el
   explorador de Panel `units/08-holoviz/supplied/explorer.py`, que también
   se puede servir como aplicación web (el comando está al inicio del

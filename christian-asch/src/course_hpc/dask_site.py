@@ -24,25 +24,33 @@ def make_cluster(
     memory_gb_per_worker: int = 8,
     walltime: str = "00:30:00",
     local: bool = False,
+    processes_per_worker: int = 1,
     **overrides: Any,
 ):
     """Return ``(cluster, client)`` with ``workers`` workers started (or requested).
 
-    For Slurm, each worker is one job with ``cores_per_worker`` cores and one
-    worker process; ``overrides`` are passed to ``SLURMCluster``. ``local=True``
-    always uses this machine (inside a cluster job: the job's own CPUs).
+    For Slurm, each worker is one job with ``cores_per_worker`` cores, split
+    evenly between ``processes_per_worker`` worker processes, each with
+    ``cores_per_worker // processes_per_worker`` threads; ``overrides`` are
+    passed to ``SLURMCluster``. ``local=True`` always uses this machine (inside
+    a cluster job: the job's own CPUs), with the same processes and threads.
+    Code that holds the GIL, such as a Python training loop, needs one
+    process per core; the scheduler counts every process as a worker.
     """
     from dask.distributed import Client
 
+    if processes_per_worker < 1 or cores_per_worker % processes_per_worker:
+        raise ValueError(f"{cores_per_worker=} must be a multiple of {processes_per_worker=}")
+    threads_per_process = cores_per_worker // processes_per_worker
     site = load_site()
     settings = site.get("dask", {})
     if local or settings.get("backend") != "slurm":
         from dask.distributed import LocalCluster
 
         cluster = LocalCluster(
-            n_workers=workers,
-            threads_per_worker=cores_per_worker,
-            memory_limit=f"{memory_gb_per_worker}GB",
+            n_workers=workers * processes_per_worker,
+            threads_per_worker=threads_per_process,
+            memory_limit=f"{memory_gb_per_worker / processes_per_worker:g}GB",
             local_directory=str(scratch_dir() / "dask"),
             dashboard_address=":0",  # any free port: several learners may share a node
             **overrides,
@@ -51,11 +59,11 @@ def make_cluster(
 
     from dask_jobqueue import SLURMCluster
 
-    threads = str(cores_per_worker)
+    threads = str(threads_per_process)
     options: dict[str, Any] = {
         "queue": settings["partition"],
         "cores": cores_per_worker,
-        "processes": 1,
+        "processes": processes_per_worker,
         "memory": f"{memory_gb_per_worker}GB",
         "walltime": walltime,
         "python": sys.executable,
@@ -68,7 +76,7 @@ def make_cluster(
         "log_directory": str(results_dir() / "dask-logs"),
         "job_extra_directives": list(settings.get("job_extra_directives", [])),
         "job_script_prologue": [
-            # Thread pools inside each worker match its cores, as in every course job.
+            # Thread pools inside each worker process match its share of the cores.
             f"export OMP_NUM_THREADS={threads} NUMBA_NUM_THREADS={threads} OPENBLAS_NUM_THREADS={threads}",
             "unset PYTHONPATH",
         ],
