@@ -40,6 +40,8 @@ sus datos de referencia.
 | 09:15-10:05 | 50 | JAX: arreglos, jit y vmap | [`04-jax-basics`](../../../units/04-jax-basics/README.md): Arreglos de JAX y jit; vmap: lotes sin escribir ciclos; Una comparación CPU/GPU validada |
 | 10:05-10:30 | 25 | Diferenciación automática y el ajuste de un parámetro | [`05-jax-autodiff`](../../../units/05-jax-autodiff/README.md): Derivadas de programas; Ajustar un coeficiente de difusión a una observación |
 
+Al terminar el cuaderno de CuPy, presente [Simulación científica con JAX](../../../slides/04-jax.pdf) como introducción a los dos cuadernos de JAX.
+
 **Sesión 3 - miércoles: Dask** (11:00-13:00)
 
 | Hora | Min | Actividad | Material |

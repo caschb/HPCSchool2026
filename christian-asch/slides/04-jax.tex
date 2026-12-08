@@ -1,0 +1,188 @@
+% Build with latexmk -lualatex 04-jax.tex
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme[progressbar=frametitle]{moloch}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
+\definecolor{cBlue}{HTML}{2E6FBB}
+\definecolor{cOrange}{HTML}{E8743B}
+\definecolor{cPurple}{HTML}{7A5AA6}
+\tikzset{
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=6pt},
+  arr/.style={-{Stealth[length=2mm]}, thick},
+}
+\newcommand{\pregunta}[1]{\par\bigskip{\centering\small\color{cOrange!80!black}\textbf{#1}\par}}
+
+\title{Simulación científica con JAX}
+\subtitle{Compilar, agrupar y diferenciar un modelo de calor}
+\author{Christian Asch}
+\institute{Modern scientific HPC and AI with Python \textbullet{} Kabré, CeNAT}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{frame}{De CuPy a JAX}
+En el cuaderno de CuPy medimos cuánto cuesta mover datos y ejecutar trabajo en la GPU.
+
+\medskip
+Ahora vamos a simular cómo se enfría una placa. El mismo modelo se presta a tres preguntas.
+
+\begin{description}
+  \item[\texttt{jit}] ¿Podemos compilar el ciclo de tiempo completo?
+  \item[\texttt{vmap}] ¿Qué pasa si probamos varios valores de difusión?
+  \item[\texttt{grad}] ¿Qué valor de difusión explica una medición?
+\end{description}
+\end{frame}
+
+\begin{frame}{Una celda se actualiza con sus cuatro vecinas}
+\begin{columns}[c,onlytextwidth]
+\column{.37\textwidth}
+\centering
+\begin{tikzpicture}[scale=.88]
+  \fill[cBlue!18] (1,0) rectangle (2,3);
+  \fill[cBlue!18] (0,1) rectangle (3,2);
+  \fill[cOrange!45] (1,1) rectangle (2,2);
+  \draw[step=1,gray] (0,0) grid (3,3);
+  \node at (1.5,1.5) {$C$};
+  \node at (1.5,2.5) {$N$};
+  \node at (1.5,.5) {$S$};
+  \node at (.5,1.5) {$O$};
+  \node at (2.5,1.5) {$E$};
+\end{tikzpicture}
+\column{.61\textwidth}
+\[
+  C_{\mathrm{nuevo}} = C + r\,(N + S + O + E - 4C)
+\]
+\begin{itemize}
+  \item $r$ es el número de difusión.
+  \item Cada celda interior lee del mismo estado anterior.
+  \item El borde queda fijo. El paso siguiente usa el interior actualizado.
+\end{itemize}
+\end{columns}
+\pregunta{¿Qué podemos calcular en paralelo dentro de un paso? ¿Y entre pasos?}
+\end{frame}
+
+\begin{frame}[fragile]{Un paso recibe un arreglo y devuelve otro}
+\begin{verbatim}
+import jax
+import jax.numpy as jnp
+
+def step(u, r):
+    c = u[1:-1, 1:-1]
+    neighbors = (u[:-2, 1:-1] + u[2:, 1:-1]
+                 + u[1:-1, :-2] + u[1:-1, 2:])
+    interior = c + r * (neighbors - 4 * c)
+    return u.at[1:-1, 1:-1].set(interior)
+\end{verbatim}
+
+Los arreglos de JAX son inmutables. \texttt{.at[...].set(...)} devuelve el
+estado actualizado y conserva el borde.
+\end{frame}
+
+\begin{frame}{Compilar el ciclo completo con \texttt{jit}}
+\centering
+\begin{tikzpicture}[node distance=7mm]
+  \node[box,fill=cBlue!15] (py) {Función\\Python};
+  \node[box,fill=cBlue!15,right=of py] (trace) {Trazado de\\operaciones};
+  \node[box,fill=cOrange!20,right=of trace] (xla) {Compilación\\con XLA};
+  \node[box,fill=cPurple!20,right=of xla] (run) {Ejecución\\en CPU o GPU};
+  \draw[arr] (py) -- (trace);
+  \draw[arr] (trace) -- (xla);
+  \draw[arr] (xla) -- (run);
+\end{tikzpicture}
+\begin{itemize}
+  \item \texttt{lax.fori\_loop} expresa el ciclo dentro de la función compilada.
+  \item La primera llamada para una firma nueva incluye el costo de compilar.
+  \item Cambiar la forma, el tipo de dato o el valor de un argumento estático
+        como \texttt{steps} puede requerir otra compilación.
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Medir el cálculo cuando termina}
+\begin{verbatim}
+# u0 ya está en el dispositivo que se va a medir.
+run(u0, r, steps).block_until_ready()
+
+t0 = perf_counter()
+u = run(u0, r, steps).block_until_ready()
+elapsed = perf_counter() - t0
+\end{verbatim}
+
+\begin{itemize}
+  \item La primera llamada prepara el ejecutable. La segunda mide el cálculo.
+  \item \texttt{block\_until\_ready()} espera el resultado.
+  \item Para comparar CPU y GPU, use la misma malla, precisión y cantidad de pasos.
+        Verifique el error frente a la solución exacta.
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Una simulación por cada valor de \texorpdfstring{$r$}{r}}
+\begin{verbatim}
+rs = jnp.array([0.05, 0.10, 0.20])
+simulate = lambda r: run(u0, r, steps)
+fields = jax.vmap(simulate)(rs)
+\end{verbatim}
+\[
+  \underbrace{(3,)}_{\text{valores de }r}
+  \quad \xrightarrow{\;\texttt{vmap}\;}
+  \quad \underbrace{(3,\,n_y,\,n_x)}_{\text{campos finales}}
+\]
+
+Cada simulación comparte el estado inicial y la cantidad de pasos.
+El primer eje del resultado identifica el valor de $r$.
+
+\pregunta{¿Cuánta memoria ocupan los campos si probamos cien valores?}
+\end{frame}
+
+\begin{frame}{De una observación al número de difusión}
+\centering
+\begin{tikzpicture}[node distance=8mm]
+  \node[box,fill=cBlue!15] (r) {$r$};
+  \node[box,fill=cPurple!20,right=of r] (sim) {Simulación};
+  \node[box,fill=cBlue!15,right=of sim] (field) {Campo final};
+  \node[box,fill=cOrange!20,right=of field] (loss) {Error frente a\\la observación};
+  \draw[arr] (r) -- (sim);
+  \draw[arr] (sim) -- (field);
+  \draw[arr] (field) -- (loss);
+\end{tikzpicture}
+\[
+  L(r) = \operatorname{media}\!\left[(u_{\mathrm{final}}(r)-u_{\mathrm{obs}})^2\right]
+\]
+\begin{itemize}
+  \item \texttt{jax.grad(loss)} aplica la regla de la cadena a las operaciones
+        del programa para obtener $dL/dr$.
+  \item El gradiente guía el ajuste. En el cuaderno lo verificamos con diferencias finitas.
+  \item El modo reverso necesita valores intermedios de la simulación.
+        Guardarlos puede hacer que la memoria crezca con el número de pasos.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Manos a la obra}
+\begin{columns}[T,onlytextwidth]
+\column{.48\textwidth}
+\textbf{\texttt{04-jax-basics}}
+\begin{itemize}
+  \item Compile el ciclo de tiempo con \texttt{jit} y \texttt{fori\_loop}.
+  \item Pruebe un lote de valores de $r$ con \texttt{vmap}.
+  \item Valide y mida la simulación en CPU y GPU.
+\end{itemize}
+\column{.48\textwidth}
+\textbf{\texttt{05-jax-autodiff}}
+\begin{itemize}
+  \item Verifique una derivada con diferencias finitas.
+  \item Recupere $r$ a partir de una observación con ruido.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Documentación de JAX}
+\begin{itemize}
+  \item \href{https://docs.jax.dev/en/latest/jit-compilation.html}{Compilación con \texttt{jit}}
+  \item \href{https://docs.jax.dev/en/latest/_autosummary/jax.lax.fori_loop.html}{Ciclos con \texttt{lax.fori\_loop}}
+  \item \href{https://docs.jax.dev/en/latest/benchmarking.html}{Medición de rendimiento}
+  \item \href{https://docs.jax.dev/en/latest/_autosummary/jax.vmap.html}{Procesamiento por lotes con \texttt{vmap}}
+  \item \href{https://docs.jax.dev/en/latest/_autosummary/jax.grad.html}{Derivadas con \texttt{grad}}
+\end{itemize}
+\end{frame}
+\end{document}
