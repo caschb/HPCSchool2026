@@ -24,7 +24,9 @@ unset threads
 # directories) would put foreign packages ahead of the course environment's.
 unset PYTHONPATH
 
-# The course environment (in /data, see setup-ondemand.sh) and the uv stand-in.
+# The course environment and the uv stand-in. The environment is in node-local
+# /tmp (see setup-ondemand.sh), so a job on a node that did not build it has to
+# run setup-ondemand.sh first.
 export PATH="$HOME/.local/bin:$PATH"
 course_venv="$(cat "$HOME/.config/python-dl-course/venv" 2>/dev/null || true)"
 if [ -x "$course_venv/bin/python" ]; then

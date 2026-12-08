@@ -36,7 +36,7 @@ No recorte los ejercicios ni la comparación al final de `02-flax`.
 
 | Dónde | Preparación (una vez) | Durante la clase se abre |
 |---|---|---|
-| Kabré | clonar el repositorio en `~/HPCSchool2026` y ejecutar `josef-ruzicka/00-setup-kabre.ipynb` (entorno en `/data/$USER/python-dl-course`, kernel *DL (PyTorch y Flax)*, datos MNIST) | `units/01-pytorch/lesson.ipynb`, luego `units/02-flax/lesson.ipynb` |
+| Kabré | clonar el repositorio en `~/HPCSchool2026` y ejecutar `josef-ruzicka/00-setup-kabre.ipynb` al inicio de cada sesión de Jupyter (entorno en `/tmp/$USER/python-dl-course` del nodo, kernel *DL (PyTorch y Flax)*, datos MNIST) | `units/01-pytorch/lesson.ipynb`, luego `units/02-flax/lesson.ipynb` |
 | Google Colab | nada | `colab/01-pytorch.ipynb` y `colab/02-flax.ipynb`, subidos a Colab con GPU T4 |
 | Su computadora | `uv sync --python 3.12 --extra sessions --extra local` y `uv run course-dl data` en `josef-ruzicka/` | `units/01-pytorch/lesson.ipynb`, luego `units/02-flax/lesson.ipynb`, kernel de `.venv` |
 

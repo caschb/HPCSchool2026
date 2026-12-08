@@ -27,7 +27,8 @@ Colab**: en Kabré o en su computadora, use siempre `units/` (el cuaderno de
 `colab/` se detiene con un aviso si lo abre fuera de Colab).
 
 Cada forma de trabajo necesita una preparación que se hace **una sola vez,
-antes de la clase**; se describe abajo. Si algo falla en Kabré durante la
+antes de la clase** (en Kabré, además, se repite un paso al inicio de cada
+sesión de Jupyter); se describe abajo. Si algo falla en Kabré durante la
 clase, Colab es el plan B: no necesita instalar nada.
 
 ## Cómo funcionan los cuadernos
@@ -80,7 +81,10 @@ código, en inglés, como en la documentación de PyTorch y Flax.
    unos 4 GB, tarda unos minutos), lo registra como el kernel
    **DL (PyTorch y Flax)** y descarga los datos de MNIST. Termina con
    `done`. El entorno ocupa unos 6 GB y por eso no va en su directorio
-   personal (10 GB) sino en `/data/$USER/python-dl-course`.
+   personal (10 GB) sino en `/tmp/$USER/python-dl-course` del nodo con GPU.
+   Ese `/tmp` es local al nodo y la próxima sesión puede tocarle en otro, así
+   que **repita este paso al inicio de cada sesión de Jupyter** (si el nodo ya
+   tiene el entorno, termina rápido).
 
    Si quien imparte la sesión ya construyó un entorno compartido, use ese en
    lugar de descargar (es casi instantáneo):
@@ -93,13 +97,15 @@ código, en inglés, como en la documentación de PyTorch y Flax.
 
 1. Inicie Jupyter como en el paso 1 (hágalo unos minutos antes: a veces la
    cola tarda).
-2. En el panel de archivos, abra
+2. Ejecute `00-setup-kabre.ipynb` como en el paso 3 de la preparación: el
+   entorno vive en el `/tmp` del nodo y esta sesión puede estar en otro.
+3. En el panel de archivos, abra
    `HPCSchool2026/josef-ruzicka/units/01-pytorch/lesson.ipynb`.
-3. Arriba a la derecha debe decir **DL (PyTorch y Flax)**; si dice otra
+4. Arriba a la derecha debe decir **DL (PyTorch y Flax)**; si dice otra
    cosa, haga clic ahí y elíjalo (si no aparece, recargue la página).
-4. Ejecute la primera celda de código: debe decir `dispositivo: cuda` y el nombre
+5. Ejecute la primera celda de código: debe decir `dispositivo: cuda` y el nombre
    de la GPU. Siga el cuaderno.
-5. Al terminar, abra `units/02-flax/lesson.ipynb`, con el mismo kernel y **en
+6. Al terminar, abra `units/02-flax/lesson.ipynb`, con el mismo kernel y **en
    la misma sesión de Jupyter**.
 
 La GPU es compartida entre varias personas: los tiempos varían según quién

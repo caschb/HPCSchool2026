@@ -16,10 +16,15 @@
 # too old for the Flax NNX that the lessons use (Flax 0.12 needs JAX >= 0.10).
 #
 # Where things go. The environment (about 6 GB) does not fit well in the 10 GB home,
-# so it lives in /data/$USER/python-dl-course (override the parent directory
-# with COURSE_DATA_DIR). The interpreter and uv's cache go there as well: never
-# to node-local /tmp, so the kernel starts on every node. The home only gets
-# the kernelspec, the uv stand-in and a small file naming the environment.
+# and course accounts may have no /data directory, so it lives in node-local
+# /tmp/$USER/python-dl-course (override the parent directory with
+# COURSE_DATA_DIR). The interpreter and uv's cache go there as well. That
+# directory exists only on the node that built it, and the next Jupyter session
+# may land on another node: run this script at the start of every session. The
+# path is the same on every node, so the kernelspec and the files in the home
+# stay valid; on a node that already has the environment it finishes quickly.
+# The home only gets the kernelspec, the uv stand-in and a small file naming
+# the environment.
 #
 # An instructor can build the environment once in a directory everyone can
 # read and let participants reuse it, which skips the download:
@@ -31,7 +36,12 @@ cd "$(dirname "$0")/../.."
 course_dir="$(pwd)"
 echo "== $(date -Is) on $(hostname): course at $course_dir"
 
-data_dir="${COURSE_DATA_DIR:-/home/$USER}"
+if [ -z "${COURSE_DATA_DIR:-}${COURSE_VENV:-}" ] && [ -z "${SLURM_JOB_ID:-}" ]; then
+    echo "error: run this inside the Jupyter session on the GPU node, not on a login node:" >&2
+    echo "       the environment goes to that node's /tmp" >&2
+    exit 1
+fi
+data_dir="${COURSE_DATA_DIR:-/tmp/$USER}"
 base="$data_dir/python-dl-course"
 venv="${COURSE_VENV:-$base/venv}"
 # A PYTHONPATH or a uv setting from the login environment (some point at
@@ -43,7 +53,7 @@ if [ -n "${COURSE_VENV:-}" ]; then
     [ -x "$venv/bin/python" ] || { echo "error: $venv/bin/python does not exist" >&2; exit 1; }
 else
     mkdir -p "$base" 2>/dev/null && [ -w "$base" ] || {
-        echo "error: cannot write to $base. Set COURSE_DATA_DIR to a directory of yours outside the home" >&2
+        echo "error: cannot write to $base. Set COURSE_DATA_DIR to another directory of yours" >&2
         echo "       (the environment needs about 6 GB; the home has 10 GB), or tell the instructor." >&2
         exit 1
     }
