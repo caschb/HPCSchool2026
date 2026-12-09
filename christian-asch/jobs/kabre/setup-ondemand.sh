@@ -3,8 +3,8 @@
 # without uv. The site environment mamba/Python4HPC supplies Python 3.11,
 # NumPy, SciPy, Numba, numba-cuda, Matplotlib, CuPy and ipykernel; this script
 # adds, per user, the course package and the tools the lessons use (pytest,
-# line_profiler, Ruff, ty, Polars for the reporting lesson), a `uv` stand-in so the lessons' `uv run` commands
-# work, and the Jupyter kernel "Course (Python4HPC)". About two minutes.
+# line_profiler, Ruff, ty, Polars for the reporting lesson, a CPU build of PyTorch for the Optuna lesson), a `uv` stand-in so the lessons' `uv run` commands
+# work, and the Jupyter kernel "Course (Python4HPC)". About three minutes.
 #
 #     cd ~/HPCSchool2026/christian-asch && bash jobs/kabre/setup-ondemand.sh
 #
@@ -19,6 +19,11 @@ echo "== $(date -Is) on $(hostname): course at $(pwd), $(python3 --version)"
 
 echo "== course package, what its lessons need (pyproject.toml, extra 'sessions') and tools, installed in the user site"
 python3 -m pip install --user --quiet --editable ".[sessions]" line_profiler ruff ty
+# PyTorch for the Optuna lesson, CPU build (about 1 GB installed; PyPI's build
+# would add several GB of CUDA libraries to a 10 GB home). In the user site,
+# so trials running as Slurm jobs on any kura node import the same build.
+python3 -c "import torch" 2>/dev/null ||
+    python3 -m pip install --user --quiet --index-url https://download.pytorch.org/whl/cpu torch
 mkdir -p "$HOME/.local/bin"
 # An account that has a real uv keeps it: `uv run` works there as well.
 if [ ! -e "$HOME/.local/bin/uv" ] || grep -q "Stand-in for uv on Kabré" "$HOME/.local/bin/uv"; then

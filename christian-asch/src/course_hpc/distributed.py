@@ -34,25 +34,6 @@ def local_interior_sum(u: np.ndarray, parts: int, index: int) -> float:
     return float(u[1 + start : 1 + stop, 1:-1].sum(dtype=np.float64))
 
 
-def ensemble_r_values(members: int) -> np.ndarray:
-    """Diffusion numbers of an ensemble, evenly spread over the stable range."""
-    return np.linspace(0.05, 0.25, members)
-
-
-def ensemble_member(n: int, steps: int, r: float) -> float:
-    """Total heat after ``steps`` steps from the hot spot: one member's result."""
-    return heat.total_heat(heat.run(heat.hot_spot(n), steps, r))
-
-
-def ensemble_chunk(n: int, steps: int, r_values: list[float]) -> list[float]:
-    """Several ensemble members: one task's work in the Dask lesson.
-
-    It lives in this installed package because Dask workers in other processes
-    or on other nodes must be able to import every function they run.
-    """
-    return [ensemble_member(n, steps, r) for r in r_values]
-
-
 def pingpong(comm, partner: int, sizes: list[int], repeats: int = 20) -> list[tuple[int, float]]:
     """Round trips between this rank and ``partner``; returns (bytes, seconds per one-way message).
 

@@ -7,7 +7,7 @@ cuadernos que incluyen teoría, práctica y un ejercicio con verificación:
 |---|---|
 | 1. Computación intranodo, teoría y Numba (lunes 11:00-13:00) | `units/01-cpu-numba`, `units/02-cpu-threads` |
 | 2. Computación acelerada, teoría y JAX (martes 08:30-10:30) | `units/03-gpu-concepts`, `units/04-jax-basics`, `units/05-jax-autodiff` |
-| 3. Dask (miércoles 11:00-13:00) | `units/06-dask` |
+| 3. Optimización de hiperparámetros con Optuna (miércoles 11:00-13:00) | `units/06-optuna` |
 | 4. Visualización científica (jueves 11:00-13:00) | `units/07-seaborn`, `units/08-holoviz` |
 
 Agenda y preparación:
@@ -17,16 +17,17 @@ Agenda y preparación:
 |---|---|
 | Lecciones (cuaderno, ejercicios, verificaciones) | `units/<unidad>/`, una carpeta por lección |
 | Las mismas lecciones para Google Colab | `colab/<unidad>.ipynb` |
-| Código compartido (paso de calor, utilidades de medición, datos sintéticos) | `src/course_hpc/` |
+| Código compartido (paso de calor, utilidades de medición, datos sintéticos, el clasificador de CIFAR-10 de la sesión 3) | `src/course_hpc/` |
 | Diapositivas de las sesiones 1 y 2 | `slides/02-cpu.pdf`, `slides/03-gpu.pdf` |
 | Introducción a JAX, después del cuaderno de CuPy | [PDF](slides/04-jax.pdf), [fuente Beamer](slides/04-jax.tex) |
+| Diapositivas de la sesión 3, optimización de hiperparámetros | [PDF](slides/06-optuna.pdf), [fuente Beamer](slides/06-optuna.tex) |
 | Repaso de NumPy | [`docs/numpy-refresher.md`](docs/numpy-refresher.md) |
 
 Hay tres formas de ejecutar las lecciones; elija una por sesión:
 
 | Opción | Úsela cuando | Preparación |
 |---|---|---|
-| [A: Kabré](#opción-a-kabré-open-ondemand) | tiene cuenta en Kabré; es la única con trabajadores de Dask en Slurm | una vez, unos cuatro minutos |
+| [A: Kabré](#opción-a-kabré-open-ondemand) | tiene cuenta en Kabré; es la única donde los ensayos de la sesión 3 pueden repartirse en trabajos de Slurm | una vez, unos cinco minutos |
 | [B: Google Colab](#opción-b-google-colab) | no consigue una sesión en Kabré, o no quiere instalar nada | cerca de un minuto por cuaderno |
 | [C: su propia máquina](#opción-c-su-propia-máquina) | quiere conservar su trabajo y seguir después de la escuela | una vez, unos minutos |
 
@@ -46,7 +47,7 @@ del clúster.
    |---|---|---|---|
    | 1 | `kura` | 8 | 16 GB |
    | 2 | `nukwa-l40s` (o `nukwa-v100`) | 4 | 16 GB |
-   | 3 | `kura` | 4 | 16 GB |
+   | 3 | `kura` | 4 | 8 GB |
    | 4 | `kura` | 2 | 8 GB |
 
 2. **Obtenga el repositorio de la escuela**, una sola vez: en una terminal de
@@ -87,8 +88,9 @@ Necesita una cuenta de Google y nada más.
 1. Abra <https://colab.research.google.com>, *Archivo > Subir cuaderno* (*File > Upload notebook*), y
    elija el archivo de la lección en la carpeta `colab/` de este directorio
    (`colab/01-cpu-numba.ipynb`, ...).
-2. Solo para la sesión 2: *Entorno de ejecución > Cambiar tipo de entorno de
-   ejecución > GPU T4* (*Runtime > Change runtime type > T4 GPU*).
+2. Para las sesiones 2 y 3: *Entorno de ejecución > Cambiar tipo de entorno de
+   ejecución > GPU T4* (*Runtime > Change runtime type > T4 GPU*). El
+   cuaderno de la sesión 3 lo pide al abrirse.
 3. Ejecute la primera celda de código. Clona el repositorio de la escuela en
    la máquina de Colab e instala los paquetes que faltan (cerca de un
    minuto); luego la lección corre como en Kabré.
@@ -97,8 +99,8 @@ Necesita una cuenta de Google y nada más.
    celda de cada cuaderno los verifica.
 
 Diferencias con Kabré: una máquina gratuita de Colab tiene 2 CPU, así que
-las tablas de hilos llegan solo a 2 hilos; los trabajadores de Dask son
-procesos locales en lugar de trabajos de Slurm; la máquina y sus ediciones
+las tablas de hilos llegan solo a 2 hilos, y los ensayos en paralelo de la
+sesión 3 comparten una sola GPU; la máquina y sus ediciones
 desaparecen cuando el entorno se recicla, así que descargue lo que quiera
 conservar.
 
@@ -142,8 +144,10 @@ terminal en este directorio:
 `uv run pytest units/01-cpu-numba --target exercises` verifica su trabajo.
 
 Diferencias con Kabré: las tablas de hilos llegan hasta los núcleos de su
-máquina; los trabajadores de Dask son procesos locales en lugar de trabajos
-de Slurm; los tiempos de GPU dependen de su tarjeta.
+máquina; los ensayos en paralelo de la sesión 3 son procesos locales en
+lugar de trabajos de Slurm; los tiempos de GPU dependen de su tarjeta. La
+sesión 3 instala PyTorch para CPU, con el que su lección corre en una versión
+reducida (menos ensayos, más pequeños); para la versión completa use Colab.
 
 El `README.md` de cada unidad lista sus secciones y ejercicios. Las
 soluciones se agregan a la carpeta `solutions/` de cada unidad después de su
