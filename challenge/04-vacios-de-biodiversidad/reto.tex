@@ -1,0 +1,81 @@
+% Compilar con: latexmk -lualatex reto.tex
+\input{../preambulo.tex}
+\begin{document}
+\reto{4}{Dónde faltan registros de biodiversidad en Costa Rica}
+{¿Qué partes del país están poco muestreadas, y se explica por la distancia a un camino más que por lo que vive ahí?}
+
+\section{La pregunta}
+GBIF reúne 33{,}8 millones de registros georreferenciados en Costa Rica. No
+están repartidos como las especies, sino como las personas que las registran:
+cerca de caminos, estaciones biológicas y parques con visitantes. El reto es
+hacer el mapa del esfuerzo de muestreo, no el de la biodiversidad, y señalar
+los vacíos.
+
+\section{Datos}
+De esos registros, 20{,}8 millones son aves y 10{,}3 millones son insectos.
+Hay dos caminos, y conviene tomar los dos a la vez:
+\begin{itemize}
+  \item \textbf{Para empezar ya}: la API de búsqueda, sin cuenta, entrega como
+        máximo 100\,000 registros por consulta, de 300 en 300. Los anfibios
+        (93\,000 registros, \texttt{classKey=131}) caben completos, en unos
+        12 minutos.
+  \item \textbf{Para el conjunto completo}: una descarga de GBIF. Pide una
+        cuenta gratuita, se solicita en el sitio con el filtro \emph{Country:
+        Costa Rica, has coordinate}, y llega por correo con un DOI citable.
+        Solicítela en los primeros diez minutos; no se sabe cuánto tarda.
+\end{itemize}
+\begin{Verbatim}
+import requests, pandas as pd
+API = "https://api.gbif.org/v1/occurrence/search"
+q = dict(country="CR", hasCoordinate="true", classKey=131, limit=300)
+rows = []
+for offset in range(0, 100_000, 300):
+    page = requests.get(API, params={**q, "offset": offset}).json()
+    rows += [(r["decimalLongitude"], r["decimalLatitude"], r.get("species"),
+              r.get("year"), r.get("basisOfRecord")) for r in page["results"]]
+    if page["endOfRecords"]:
+        break
+df = pd.DataFrame(rows, columns=["lon", "lat", "species", "year", "basis"])
+\end{Verbatim}
+
+\section{Primera hora}
+\begin{itemize}
+  \item Los anfibios descargados y un mapa de densidad con Datashader.
+  \item Una rejilla (por ejemplo de 5 km) con registros y especies por celda.
+\end{itemize}
+
+\section{Antes del almuerzo}
+El mapa de vacíos: celdas de tierra con cero o muy pocos registros. Y la
+curva de registros contra la distancia al camino más cercano
+(OpenStreetMap) o contra la altitud.
+
+\section{Por la tarde}
+\begin{itemize}
+  \item Lo mismo con el conjunto completo, si la descarga llegó: ahí
+        Datashader deja de ser un lujo.
+  \item Aves contra el resto: ¿los vacíos son los mismos?
+  \item Completitud por celda: una curva de acumulación de especies, o un
+        estimador como Chao1, para separar ``poco muestreado'' de ``pobre''.
+  \item Qué fracción de los vacíos cae dentro de áreas protegidas.
+\end{itemize}
+
+\section{Terminado significa}
+Un mapa interactivo de esfuerzo de muestreo, una lista corta de los vacíos
+más grandes con su posible causa, y la cita de los datos (el DOI de la
+descarga, o la fecha de la consulta a la API).
+
+\section{Trampas}
+\begin{itemize}
+  \item Coordenadas en el centroide del país o de un cantón, y registros en
+        el mar: son errores de georreferenciación, no puntos calientes.
+  \item Un mismo ejemplar puede aparecer en dos colecciones.
+  \item Los registros de museo y las observaciones de ciudadanía no miden lo
+        mismo; la columna \texttt{basisOfRecord} los separa.
+  \item Las capas de caminos y de áreas protegidas no se probaron para este
+        reto: reserve tiempo para conseguirlas.
+\end{itemize}
+
+\section{Reparto sugerido}
+Descarga y limpieza; rejilla y conteos; capas auxiliares (caminos, altitud,
+áreas protegidas); mapa interactivo.
+\end{document}

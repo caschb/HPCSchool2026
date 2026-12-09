@@ -1,0 +1,77 @@
+% Compilar con: latexmk -lualatex reto.tex
+\input{../preambulo.tex}
+\begin{document}
+\reto{3}{Dengue y clima: ajustar un modelo epidémico con gradientes}
+{¿Predice mejor un modelo cuya transmisión depende de la temperatura y la lluvia que uno que solo conoce la época del año?}
+
+\section{La pregunta}
+El martes se ajustó un coeficiente de difusión derivando a través de un
+solucionador. Aquí el solucionador es un modelo SIR y el parámetro es cómo
+depende la transmisión del clima. El reto no es obtener una curva que se
+parezca a los datos, sino medir, en años que el modelo no vio, si el clima
+aporta algo sobre una simple onda anual.
+
+\section{Datos}
+Casos: OpenDengue V1.3.1, sin cuenta (55 MB). Para Costa Rica trae
+\textbf{casos semanales a nivel nacional, de 2014 a 2024} (574 semanas); por
+cantón solo hay totales anuales de 2013 a 2018.
+\begin{Verbatim}
+import pandas as pd
+url = ("https://github.com/OpenDengue/master-repo/raw/main/data/releases/"
+       "V1.3.1/Temporal_extract_V1_3_1.zip")
+df = pd.read_csv(url, encoding="utf-8-sig", low_memory=False)
+cr = df[(df.adm_0_name == "COSTA RICA") & (df.T_res == "Week")]
+\end{Verbatim}
+Clima: Open-Meteo, sin clave, una petición por punto.
+\begin{Verbatim}
+import requests
+r = requests.get("https://archive-api.open-meteo.com/v1/archive", params=dict(
+    latitude=9.93, longitude=-84.08, start_date="2013-01-01", end_date="2024-12-31",
+    daily="temperature_2m_mean,precipitation_sum", timezone="America/Costa_Rica"))
+meteo = pd.DataFrame(r.json()["daily"])
+\end{Verbatim}
+
+\section{Primera hora}
+\begin{itemize}
+  \item Las dos series en la misma escala semanal y una figura con ambas.
+  \item Un SIR discreto por semanas escrito con \texttt{jax.lax.scan}, que con
+        parámetros puestos a mano produce una curva razonable.
+\end{itemize}
+
+\section{Antes del almuerzo}
+El modelo de referencia ajustado con \texttt{jax.grad}: transmisión
+$\beta(t) = \beta_0 \,(1 + A \cos(2\pi t / 52 - \phi))$ y una fracción de
+casos notificados. Ajuste con 2014--2021 y guarde 2022--2024 sin tocar.
+
+\section{Por la tarde}
+\begin{itemize}
+  \item El modelo con clima: $\beta(t)$ como función de la temperatura y la
+        lluvia de unas semanas antes. El rezago es un hiperparámetro.
+  \item La comparación en 2022--2024, con la misma métrica para los dos
+        modelos y el mismo número de parámetros libres, o una penalización.
+  \item Si hay tiempo: el mismo ajuste para otro país de la región, o
+        \texttt{vmap} sobre puntos iniciales para ver cuántos mínimos hay.
+\end{itemize}
+
+\section{Terminado significa}
+Una tabla con el error de cada modelo en los años reservados, y una figura de
+la predicción contra lo observado. ``El clima no mejora la predicción'' es un
+resultado válido si está bien medido.
+
+\section{Trampas}
+\begin{itemize}
+  \item En el archivo hay un municipio de Brasil que se llama Costa Rica:
+        filtre por \texttt{adm\_0\_name}, no busque el texto.
+  \item Son casos notificados. En 2020 y 2021 la notificación cambió por la
+        pandemia; mire esos años antes de creerles.
+  \item La fracción notificada y la población susceptible inicial se
+        compensan entre sí: fije una o reporte solo su producto.
+  \item Una serie nacional contra el clima de un solo punto: promedie varios
+        puntos, o pondere por población, y diga cuál eligió.
+  \item Elegir el rezago mirando 2022--2024 es ajustar contra el conjunto de
+        prueba, como en la sesión de Optuna.
+\end{itemize}
+
+\section{Reparto sugerido}
+Datos de casos; datos de clima; modelo y ajuste; evaluación y figuras.
+\end{document}

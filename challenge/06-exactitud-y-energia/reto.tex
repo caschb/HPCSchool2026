@@ -1,0 +1,79 @@
+% Compilar con: latexmk -lualatex reto.tex
+\input{../preambulo.tex}
+\begin{document}
+\reto{6}{Exactitud contra energía}
+{¿Cuánta energía cuesta cada punto de exactitud, y cambia la respuesta de un equipo a otro?}
+
+\section{La pregunta}
+El miércoles Optuna buscó la red más exacta. Pero una red el doble de ancha
+que gana medio punto puede costar el triple en tiempo y en energía. El reto es
+buscar con varios objetivos a la vez y dibujar el frente de Pareto: las
+configuraciones que no se pueden mejorar en un objetivo sin empeorar otro.
+
+\section{Datos}
+CIFAR-10, la red y la carga de datos de la sesión 3 (\texttt{course\_hpc.cifar}).
+\begin{Verbatim}
+import optuna
+
+def objective(trial):
+    width = trial.suggest_int("width", 8, 64, log=True)
+    lr = trial.suggest_float("lr", 1e-4, 1e-1, log=True)
+    ...  # entrenar, y medir en validacion
+    return accuracy, joules
+
+study = optuna.create_study(directions=["maximize", "minimize"])
+study.optimize(objective, n_trials=40)
+pareto = study.best_trials
+\end{Verbatim}
+La potencia de una GPU NVIDIA se lee cada 200 ms con
+\begin{Verbatim}
+nvidia-smi --query-gpu=power.draw --format=csv,noheader,nounits -lms 200
+\end{Verbatim}
+y la energía es la integral de esa serie durante el ensayo. Sin una GPU
+NVIDIA, el segundo objetivo puede ser el tiempo de entrenamiento o la
+latencia de inferencia: el reto es el mismo.
+
+\section{Primera hora}
+\begin{itemize}
+  \item Un ensayo de la sesión 3 que corre, y un medidor de energía: un hilo
+        que muestrea la potencia mientras dura el entrenamiento.
+  \item La potencia en reposo del equipo, y cuánto varía la energía de un
+        mismo ensayo repetido tres veces.
+\end{itemize}
+
+\section{Antes del almuerzo}
+Un estudio de dos objetivos con unas decenas de ensayos y la figura del
+frente de Pareto, exactitud de validación contra julios.
+
+\section{Por la tarde}
+\begin{itemize}
+  \item Un tercer objetivo: la latencia de inferencia por imagen.
+  \item El mismo estudio en otro equipo. ¿El frente tiene la misma forma?
+        ¿Las mismas configuraciones están en él?
+  \item Precisión mixta (\texttt{torch.autocast}) como un hiperparámetro más.
+  \item Los ensayos repartidos entre varios procesos con un almacenamiento
+        compartido, como en la sección 6 de la lección.
+\end{itemize}
+
+\section{Terminado significa}
+El frente de Pareto de al menos un equipo, con la configuración que el equipo
+recomendaría y por qué, y esa configuración medida una sola vez en el
+conjunto de prueba.
+
+\section{Trampas}
+\begin{itemize}
+  \item Optuna no admite poda en estudios de varios objetivos:
+        \texttt{trial.should\_prune()} da error. Los ensayos corren completos.
+  \item \texttt{nvidia-smi} mide la tarjeta entera. Si otra persona usa la
+        misma GPU, la medición no es suya.
+  \item La energía incluye la potencia en reposo: un ensayo lento paga por
+        esperar. Decida si la resta, y dígalo.
+  \item El primer lote es más lento (compilación, cachés): no lo cuente en la
+        latencia.
+  \item El frente se elige con validación. El conjunto de prueba, una vez.
+\end{itemize}
+
+\section{Reparto sugerido}
+Medidor de energía y su validación; función objetivo y estudio; segundo
+equipo; figuras del frente.
+\end{document}

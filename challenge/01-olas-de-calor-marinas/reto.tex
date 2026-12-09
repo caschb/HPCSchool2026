@@ -1,0 +1,75 @@
+% Compilar con: latexmk -lualatex reto.tex
+\input{../preambulo.tex}
+\begin{document}
+\reto{1}{Un atlas de olas de calor marinas para Costa Rica}
+{¿Se están alargando las olas de calor marinas al mismo ritmo en el Pacífico y en el Caribe?}
+
+\section{La pregunta}
+Una ola de calor marina (Hobday et al., 2016) es un periodo de al menos 5 días
+seguidos en que la temperatura superficial del mar supera el percentil 90 de
+la climatología de ese día del año. Hay atlas globales, pero no uno que
+compare con el mismo método el afloramiento de Papagayo, el Domo Térmico de
+Costa Rica y la costa caribeña. El reto es construirlo y medir la tendencia en
+cada región.
+
+\section{Datos}
+NOAA OISST v2.1: temperatura diaria, rejilla de 0{,}25 grados, de 1981 a hoy,
+sin cuenta. El recorte de abajo (2 a 14 N, 95 a 78 O) son 48 por 68 celdas y
+unos 5 MB por año.
+\begin{Verbatim}
+import xarray as xr
+URL = "https://psl.noaa.gov/thredds/dodsC/Datasets/noaa.oisst.v2.highres/sst.day.mean.{}.nc"
+for year in range(1982, 2026):
+    sst = xr.open_dataset(URL.format(year)).sst.sel(lat=slice(2, 14), lon=slice(265, 282))
+    parts = [sst.isel(time=slice(i, i + 30)).load() for i in range(0, sst.sizes["time"], 30)]
+    xr.concat(parts, "time").to_netcdf(f"sst_{year}.nc")
+\end{Verbatim}
+\textbf{El servidor es lento}: unos dos minutos por año, cerca de hora y media para
+los 44 años. Lance la descarga en el primer
+minuto, en segundo plano, y desarrolle el método con los años que vayan
+llegando. Las peticiones de más de un minuto se cortan; por eso se lee de 30
+en 30 días. No pida varios años a la vez.
+
+\section{Primera hora}
+\begin{itemize}
+  \item Descarga en marcha y un mapa de la temperatura media de un año, para
+        comprobar que el recorte y la máscara de tierra son los esperados.
+  \item Para \emph{una} celda: climatología por día del año (ventana de 11
+        días, base 1983--2012), umbral del percentil 90 y la lista de eventos.
+\end{itemize}
+
+\section{Antes del almuerzo}
+El detector aplicado a todas las celdas del mar, y un mapa de días de ola de
+calor por año. Es un cálculo por celda, independiente de las demás: un ciclo
+para \texttt{numba.prange}, o una función de una celda con \texttt{jax.vmap}.
+
+\section{Por la tarde}
+\begin{itemize}
+  \item Tendencia por celda (días por década) de la duración y la intensidad,
+        con una banda de incertidumbre nombrada.
+  \item Las tres regiones lado a lado, y los años de El Niño marcados.
+  \item Una vista interactiva de HoloViews: mapa a la izquierda, y la serie de
+        la celda elegida a la derecha.
+\end{itemize}
+
+\section{Terminado significa}
+Una figura que responde la pregunta, con el método escrito en cinco líneas
+(base climatológica, ventana, umbral, duración mínima, cómo se unen eventos
+separados por uno o dos días) y el tiempo que tarda el cálculo completo.
+
+\section{Trampas}
+\begin{itemize}
+  \item La longitud va de 0 a 360: Costa Rica está cerca de 275, no de $-85$.
+  \item Con una base fija, el calentamiento de fondo aumenta los días de ola de
+        calor por sí solo. Diga qué base usó y, si hay tiempo, compare con una
+        base móvil.
+  \item El 29 de febrero: decida qué hace con él antes de promediar por día
+        del año.
+  \item A 0{,}25 grados, el Golfo de Nicoya y el Golfo Dulce son una o dos
+        celdas. El producto no resuelve la costa.
+\end{itemize}
+
+\section{Reparto sugerido}
+Datos y máscara; detector para una celda y sus pruebas; versión para toda la
+rejilla y sus tiempos; tendencias y figuras.
+\end{document}

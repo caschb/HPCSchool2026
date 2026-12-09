@@ -1,0 +1,73 @@
+% Compilar con: latexmk -lualatex reto.tex
+\input{../preambulo.tex}
+\begin{document}
+\reto{2}{El valor $b$ a lo largo de la Fosa Mesoamericana}
+{¿Cambia la proporción entre sismos pequeños y grandes a lo largo de la costa pacífica, y cambió con el terremoto de Nicoya de 2012?}
+
+\section{La pregunta}
+La ley de Gutenberg-Richter dice que el número de sismos de magnitud mayor o
+igual a $M$ cumple $\log_{10} N = a - bM$. El valor $b$ suele estar cerca de 1,
+y se ha propuesto que baja donde el esfuerzo acumulado es alto. El reto es
+estimar $b$ por tramos de la fosa y antes y después del terremoto de Nicoya
+(5 de setiembre de 2012, $M_w$ 7{,}6), y decir con honestidad qué diferencias
+sobreviven a su incertidumbre.
+
+\section{Datos}
+Catálogo del USGS, sin cuenta. La consulta de abajo devuelve unos 3900 sismos
+de magnitud 4 o más desde 1973, en un CSV de menos de 1 MB.
+\begin{Verbatim}
+import pandas as pd
+url = ("https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv"
+       "&starttime=1973-01-01&minmagnitude=4&orderby=time-asc"
+       "&minlatitude=7&maxlatitude=12&minlongitude=-88&maxlongitude=-82")
+cat = pd.read_csv(url, parse_dates=["time"])
+\end{Verbatim}
+Cada consulta devuelve como máximo 20\,000 eventos; si baja la magnitud mínima
+o amplía la región, parta la consulta por fechas.
+
+\section{Primera hora}
+\begin{itemize}
+  \item El catálogo cargado, un mapa de epicentros y el histograma de
+        magnitudes en escala logarítmica.
+  \item La magnitud de completitud $M_c$: por debajo de ella el catálogo pierde
+        sismos y la recta se dobla. Elíjala y justifique la elección.
+\end{itemize}
+
+\section{Antes del almuerzo}
+El estimador de máxima verosimilitud para toda la región,
+$\hat b = \log_{10} e \,/\, (\bar M - (M_c - \Delta M / 2))$, con
+$\Delta M = 0{,}1$, y el mismo resultado obtenido al minimizar la
+log-verosimilitud negativa con \texttt{jax.grad}. Que coincidan es la
+validación.
+
+\section{Por la tarde}
+\begin{itemize}
+  \item Incertidumbre por remuestreo: mil réplicas con \texttt{jax.vmap} en
+        lugar de un ciclo, y cuánto se gana.
+  \item $b$ por tramos a lo largo de la fosa (proyecte los epicentros sobre el
+        rumbo de la fosa) y en ventanas de tiempo alrededor de 2012.
+  \item Sensibilidad: ¿cambia la conclusión si $M_c$ sube o baja 0{,}2?
+\end{itemize}
+
+\section{Terminado significa}
+Una figura de $b$ contra la distancia a lo largo de la fosa, con bandas, y una
+frase que dice qué diferencia es mayor que su incertidumbre y cuál no.
+
+\section{Trampas}
+\begin{itemize}
+  \item $M_c$ cambia con el tiempo: la red mejoró, y un $M_c$ único para 50
+        años sesga $b$ en las décadas antiguas.
+  \item El catálogo mezcla tipos de magnitud (\texttt{mb}, \texttt{md},
+        \texttt{mwc}, \texttt{mww}); vea la columna \texttt{magType} antes de juntarlos.
+  \item La incertidumbre de $b$ es cercana a $b / \sqrt{N}$: con menos de unos
+        200 sismos por tramo no se distingue 0{,}9 de 1{,}1.
+  \item Las réplicas de un terremoto grande no son independientes. Diga si las
+        quitó o las dejó.
+  \item Es un catálogo global: los sismos pequeños que registran las redes
+        locales no están.
+\end{itemize}
+
+\section{Reparto sugerido}
+Catálogo y completitud; estimador y validación; remuestreo y sus tiempos;
+geometría de los tramos y figuras.
+\end{document}

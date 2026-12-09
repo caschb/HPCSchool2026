@@ -1,0 +1,28 @@
+% Preámbulo compartido por los retos. Cada reto se compila desde su propio
+% directorio: latexmk -lualatex reto.tex
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.7cm,top=1.5cm,bottom=1.5cm]{geometry}
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyvrb}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{cBlue}{HTML}{2E6FBB}
+\definecolor{cOrange}{HTML}{E8743B}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\setlist{nosep,leftmargin=1.4em,topsep=1pt}
+\titleformat{\section}{\normalsize\bfseries\color{cBlue}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{7pt}{2pt}
+\fvset{fontsize=\footnotesize,xleftmargin=0.6em,frame=leftline,rulecolor=\color{cBlue},framesep=5pt}
+
+% \reto{número}{título}{pregunta en una línea}
+\newcommand{\reto}[3]{%
+  {\small\color{cOrange!85!black}\textbf{Reto #1} \textbullet{} Hackatón de investigación \textbullet{} Modern scientific HPC and AI with Python}\par
+  {\LARGE\bfseries #2\par}\vspace{2pt}
+  {\large\itshape #3\par}\vspace{2pt}
+  {\color{cBlue}\hrule height 1pt}\vspace{2pt}}

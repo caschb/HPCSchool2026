@@ -1,0 +1,76 @@
+% Compilar con: latexmk -lualatex reto.tex
+\input{../preambulo.tex}
+\begin{document}
+\reto{5}{¿Cuándo se paga solo un modelo sustituto?}
+{¿Cuántas simulaciones hay que necesitar para que entrenar una red que las imite salga más barato que correrlas?}
+
+\section{La pregunta}
+Un modelo sustituto es una red que aprende a imitar a un solucionador. Cada
+evaluación es más rápida, pero antes hay que generar los datos y entrenar.
+El punto de equilibrio es el número de simulaciones $N^{*}$ en que
+\[
+  t_{\mathrm{datos}} + t_{\mathrm{entrenar}} + N^{*}\, t_{\mathrm{red}} = N^{*}\, t_{\mathrm{solucionador}} .
+\]
+El reto es medir $N^{*}$ en vez de suponerlo, a un error fijado de antemano,
+y ver cómo cambia con el tamaño del problema y con el hardware.
+
+\section{Datos}
+No hay nada que descargar: los genera el solucionador de calor del curso.
+\begin{Verbatim}
+import jax, jax.numpy as jnp
+from course_hpc import heat_jax
+
+def simulate(u0, r, steps=200):
+    return heat_jax.run(u0, r, steps)
+
+batch = jax.jit(jax.vmap(simulate, in_axes=(0, 0)))  # muchas condiciones iniciales a la vez
+\end{Verbatim}
+Las condiciones iniciales las inventa el equipo: sumas de manchas calientes
+en posiciones al azar, o modos de Fourier con amplitudes al azar.
+
+\section{Primera hora}
+\begin{itemize}
+  \item Un generador de pares (estado inicial y $r$, estado final), con el
+        tiempo de generación medido.
+  \item El tiempo del solucionador por simulación, compilado y en régimen
+        estacionario, como se midió el lunes.
+\end{itemize}
+
+\section{Antes del almuerzo}
+Una red convolucional pequeña entrenada con esos pares, su error en datos que
+no vio, y el primer $N^{*}$. Fije antes la tolerancia de error: sin ella,
+cualquier red ``funciona''.
+
+\section{Por la tarde}
+\begin{itemize}
+  \item $N^{*}$ contra el tamaño de la rejilla y contra el número de pasos.
+  \item $N^{*}$ en dos equipos distintos (una CPU y una GPU, o dos GPU).
+  \item Fuera de la distribución: condiciones iniciales de otro tipo que las
+        del entrenamiento. ¿Cuánto sube el error?
+  \item Un problema más difícil: conductividad variable en el espacio, o un
+        término de fuente no lineal.
+\end{itemize}
+
+\section{Terminado significa}
+Una figura de costo acumulado contra número de simulaciones, con las dos
+rectas y su cruce, y una frase del tipo ``con esta rejilla y este equipo, el
+sustituto se paga a partir de $N^{*}$ simulaciones, con error menor que
+$\varepsilon$''.
+
+\section{Trampas}
+\begin{itemize}
+  \item La ecuación de calor es lineal: el estado final es una convolución del
+        inicial, y una sola capa lineal puede aprenderla exactamente. Úselo
+        como referencia; la versión interesante es la no lineal o la de
+        conductividad variable.
+  \item Comparar un solucionador sin compilar contra una red en la GPU no mide
+        nada. Los dos compilados, los dos en el mismo equipo, y los dos por
+        lotes.
+  \item En la GPU, espere a que termine el cálculo antes de parar el reloj.
+  \item El tiempo de buscar hiperparámetros también es costo del sustituto.
+\end{itemize}
+
+\section{Reparto sugerido}
+Generador y tiempos del solucionador; red y entrenamiento; mediciones y
+punto de equilibrio; pruebas fuera de la distribución.
+\end{document}

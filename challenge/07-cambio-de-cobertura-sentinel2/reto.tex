@@ -1,0 +1,80 @@
+% Compilar con: latexmk -lualatex reto.tex
+\input{../preambulo.tex}
+\begin{document}
+\reto{7}{Cambio de cobertura en la zona norte con Sentinel-2}
+{¿Dónde cambió la cobertura vegetal de la zona norte entre 2019 y 2025, y cuánto de ese cambio parece expansión de monocultivos?}
+
+\textbf{Reto de riesgo alto.} La pregunta es la más visible de la lista y los
+datos son abiertos, pero el manejo de las imágenes (nubes, fechas, tamaños)
+puede comerse el día. Por eso el alcance está recortado a propósito: una sola
+tesela, dos épocas secas, un índice.
+
+\section{La pregunta}
+Las plantaciones de piña de San Carlos, Río Cuarto y Los Chiles crecieron
+sobre potreros y bosque. En las imágenes de Sentinel-2 (10 m por píxel) un
+piñal se distingue de un bosque por su índice de vegetación (NDVI) y por su
+textura. El reto es un mapa de cambio de NDVI entre dos años, y una
+estimación del área que cambió, con su incertidumbre dicha.
+
+\section{Datos}
+Sentinel-2 L2A en Microsoft Planetary Computer. La búsqueda no pide cuenta, y
+el paquete \texttt{planetary-computer} firma los enlaces de descarga.
+\begin{Verbatim}
+import pystac_client, planetary_computer, odc.stac
+catalog = pystac_client.Client.open(
+    "https://planetarycomputer.microsoft.com/api/stac/v1",
+    modifier=planetary_computer.sign_inplace)
+items = catalog.search(collections=["sentinel-2-l2a"], bbox=[-84.5, 10.45, -84.3, 10.65],
+    datetime="2025-01-15/2025-04-15", query={"eo:cloud_cover": {"lt": 40}}).item_collection()
+ds = odc.stac.load(items, bands=["B04", "B08", "SCL"], bbox=[-84.5, 10.45, -84.3, 10.65],
+                   resolution=10, chunks={})
+\end{Verbatim}
+
+\section{Primera hora}
+\begin{itemize}
+  \item Una imagen en color de una fecha, para ver que el recorte es el
+        esperado, y la cuenta de escenas útiles por año.
+  \item La máscara de nubes: la banda \texttt{SCL} clasifica cada píxel; quédese
+        con vegetación, suelo y agua (clases 4, 5 y 6).
+\end{itemize}
+
+\section{Antes del almuerzo}
+La mediana del NDVI $= (B08 - B04) / (B08 + B04)$ de la época seca de 2025,
+sin nubes, para el recorte. Si a esta hora no hay una mediana limpia, reduzca
+el recorte antes que la ambición.
+
+\section{Por la tarde}
+\begin{itemize}
+  \item La misma mediana para 2019 y el mapa de la diferencia.
+  \item Un umbral para ``cambió'', y el área que queda por encima, en
+        hectáreas. Mueva el umbral y reporte cuánto se mueve el área.
+  \item Un recorte más grande con el cálculo por bloques (Dask), o con el
+        NDVI calculado en la GPU.
+  \item Diez puntos revisados a ojo contra una imagen de alta resolución:
+        ¿en cuántos el cambio es real?
+\end{itemize}
+
+\section{Terminado significa}
+Un mapa de cambio que alguien pueda explorar (Datashader, con zum) y una
+cifra de área con el intervalo que da mover el umbral. No hace falta
+clasificar cultivos: ``aquí cambió la cobertura'' ya es el resultado.
+
+\section{Trampas}
+\begin{itemize}
+  \item En la zona norte llueve casi todo el año: aun en la época seca muchas
+        escenas son nube. Cuente píxeles válidos por celda antes de creer una
+        mediana.
+  \item Las escenas de 2025 (procesamiento 05.11) traen un desplazamiento de
+        1000 unidades en la reflectancia; las de 2019 (02.12) no. Vea
+        \texttt{s2:processing\_baseline} y corrija, o todo ``cambió''.
+  \item Un piñal recién cosechado y uno adulto tienen NDVI muy distinto: un
+        cambio entre dos fechas puede ser el ciclo del cultivo, no un cambio
+        de uso.
+  \item El recorte de arriba son unos 2200 por 2200 píxeles por escena. Cargue
+        con \texttt{chunks=\{\}} y calcule al final, no al principio.
+\end{itemize}
+
+\section{Reparto sugerido}
+Búsqueda y carga; máscara de nubes y medianas; diferencia y áreas;
+validación a ojo y mapa.
+\end{document}
