@@ -2,7 +2,8 @@
 # the lessons need. On Kabré and Google Colab it is installed with pip on top
 # of the Python the site provides, with the `sessions` extra
 # (jobs/kabre/setup-ondemand.sh, scripts/setup-colab.sh). On your own machine,
-# `uv sync --extra sessions --extra local` builds a complete environment
+# `uv sync --extra sessions --extra local` builds a complete environment, and
+# `--extra gpu` in place of `--extra local` builds it for an NVIDIA GPU
 # (README, option C).
 
 [project]
@@ -41,8 +42,8 @@ sessions = [
 # What Kabré and Colab provide and your own machine may not. Kept apart from
 # `sessions` so that the site installs never replace the site's own builds.
 # (Kabré's Python4HPC has no PyTorch: setup-ondemand.sh installs a CPU build.)
-local = [
-    "torch>=2.4",
+# PyTorch is not in this list because `local` and `gpu` take different builds.
+local-common = [
     "numba>=0.61",
     "scipy>=1.14",
     "matplotlib>=3.9",
@@ -53,22 +54,40 @@ local = [
     "ruff>=0.11",
     "ty>=0.0.1a1",
 ]
-# For your own machine with an NVIDIA GPU (Linux). CUDA 12 wheels that bundle
-# the CUDA runtime; only the driver comes from the machine.
+# Your own machine without an NVIDIA GPU: PyTorch for the CPU.
+local = ["course-hpc[local-common]", "torch>=2.4"]
+# Your own machine with an NVIDIA GPU (Linux), in place of `local`. CUDA 12
+# wheels that bundle the CUDA runtime; only the driver comes from the machine.
 gpu = [
+    "course-hpc[local-common]",
+    "torch>=2.4",
     "cupy-cuda12x[ctk]>=13.4",
     "jax[cuda12]>=0.5",
 ]
 
-# The Dask lesson trains on the CPU only. On Linux, PyPI's torch bundles CUDA
-# (several GB); the CPU build from PyTorch's own index is about 200 MB.
+# On Linux, PyPI's torch bundles CUDA (several GB), so `local` takes the CPU
+# build from PyTorch's own index (about 200 MB). `gpu` takes the CUDA 12 build:
+# PyPI's is built for CUDA 13, whose cuda-toolkit cannot be installed next to
+# the CUDA 12 one that CuPy and JAX use.
 [[tool.uv.index]]
 name = "pytorch-cpu"
 url = "https://download.pytorch.org/whl/cpu"
 explicit = true
 
+[[tool.uv.index]]
+name = "pytorch-cuda12"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
+
+# One environment holds one torch build, so the two extras exclude each other.
+[tool.uv]
+conflicts = [[{ extra = "local" }, { extra = "gpu" }]]
+
 [tool.uv.sources]
-torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+torch = [
+    { index = "pytorch-cpu", extra = "local", marker = "sys_platform == 'linux'" },
+    { index = "pytorch-cuda12", extra = "gpu", marker = "sys_platform == 'linux'" },
+]
 
 [project.scripts]
 course-hpc = "course_hpc.cli:main"

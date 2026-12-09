@@ -6,7 +6,7 @@ Buscar con Optuna los hiperparámetros de una red convolucional pequeña para CI
 |---|---|
 | Tiempo | 120 min, con 20 min de diapositivas (`slides/06-optuna.pdf`) |
 | Hardware | Una GPU NVIDIA: en Colab, el entorno con GPU T4 (el cuaderno lo pide). Sin GPU la lección corre en la CPU, con menos ensayos y más pequeños (así corre en Kabré con el PyTorch para CPU que instala el script de preparación) |
-| Software | Optuna y PyTorch: en Colab la primera celda instala Optuna (PyTorch con CUDA ya está); en Kabré los instala `jobs/kabre/setup-ondemand.sh` (PyTorch para CPU); en su máquina, `uv sync --extra sessions --extra local` (PyTorch para CPU) |
+| Software | Optuna y PyTorch: en Colab la primera celda instala Optuna (PyTorch con CUDA ya está); en Kabré los instala `jobs/kabre/setup-ondemand.sh` (PyTorch para CPU); en su máquina, `uv sync --extra sessions --extra local` (PyTorch para CPU) o, con una GPU NVIDIA en Linux, `--extra gpu` en lugar de `--extra local` (PyTorch con CUDA) |
 | Producto final | Un estudio de Optuna con un espacio condicional y poda, elegido con validación y medido una vez en prueba, y una medición del sesgo de elegir con los datos de prueba |
 
 ## Resultados de aprendizaje
