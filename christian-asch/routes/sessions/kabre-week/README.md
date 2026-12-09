@@ -96,7 +96,7 @@ cuaderno.
 |---|---|
 | Kabré | Cada participante clona el repositorio de la escuela en `~/HPCSchool2026` y, en `christian-asch/`, ejecuta `00-setup-kabre.ipynb` una sola vez (unos cinco minutos; instala Optuna, PyTorch para CPU, Seaborn y los paquetes de HoloViz junto al entorno `Python4HPC` del sitio, que ya tiene Numba, CuPy y JAX). Kernel: *Course (Python4HPC)*. Vea el README de este directorio. |
 | Google Colab | Nada por adelantado. Cada lección tiene una copia en `colab/` cuya primera celda descarga el curso e instala lo que falta. |
-| Su propia máquina | Con `git` y uv instalados, clone el repositorio y ejecute `uv sync --python 3.12 --extra sessions --extra local` en `christian-asch/` (agregue `--extra gpu` en Linux con una GPU NVIDIA). Kernel: *Python 3 (ipykernel)*. Vea el README de este directorio. |
+| Su propia máquina | Con `git` y uv instalados, clone el repositorio y ejecute `uv sync --python 3.12 --extra sessions --extra local` en `christian-asch/` (en Linux con una GPU NVIDIA, cambie `--extra local` por `--extra gpu`). Kernel: *Python 3 (ipykernel)*. Vea el README de este directorio. |
 
 Sesiones de Jupyter en Kabré, que conviene iniciar diez minutos antes de
 cada sesión:

@@ -27,6 +27,12 @@ sessions = [
     "pytest>=8.3",
     "flax>=0.12",
     "optax>=0.2",
+    # 04-mpi: mpi4py and an MPI library from PyPI, so that nothing has to be
+    # installed on the machine. MPICH on Linux and macOS (it runs as root, on
+    # Colab, and with more processes than cores); Intel MPI on Windows.
+    "mpi4py>=4.0",
+    "mpich>=4.2 ; sys_platform != 'win32'",
+    "impi-rt>=2021.14 ; sys_platform == 'win32'",
 ]
 # What Colab provides and a uv environment (Kabré, your own machine) must install.
 local = [

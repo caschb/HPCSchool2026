@@ -125,9 +125,10 @@ directorio, sin tocar el resto de su sistema.
    uv sync --python 3.12 --extra sessions --extra local
    ```
 
-   Para la sesión 2 con GPU, en Linux con una GPU NVIDIA, agregue
-   `--extra gpu`: instala CuPy y la versión de JAX para CUDA (cerca de 7 GB
-   en total). Sin eso, las lecciones de JAX corren en la CPU y
+   En Linux con una GPU NVIDIA, cambie `--extra local` por `--extra gpu`:
+   instala CuPy y las versiones de JAX y PyTorch para CUDA (cerca de 9 GB
+   en total). Las dos opciones se excluyen: uv rechaza el comando si recibe
+   ambas. Sin `gpu`, las lecciones de JAX y PyTorch corren en la CPU y
    `03-gpu-concepts` no corre; para esa lección use Kabré o Colab.
 3. **Inicie JupyterLab** en este directorio:
 

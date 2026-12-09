@@ -2,8 +2,11 @@
 \documentclass[aspectratio=169,11pt]{beamer}
 \usetheme[progressbar=frametitle]{moloch}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,decorations.pathreplacing}
 \usepackage{pgfplots}
+\usepgfplotslibrary{fillbetween}
+\usepackage{booktabs}
+\usepackage{mathtools}
 \pgfplotsset{compat=1.18}
 
 \definecolor{cBlue}{HTML}{2E6FBB}
@@ -16,7 +19,7 @@
 }
 \newcommand{\pregunta}[1]{\par\bigskip{\centering\small\color{cOrange!80!black}\textbf{#1}\par}}
 
-\title{Optimización de hiperparámetros con Optuna}
+\title{Optimización de hiperparámetros}
 \subtitle{Buscar bien, y no engañarse al medir}
 \author{Christian Asch}
 \institute{Modern scientific HPC and AI with Python \textbullet{} Kabré, CeNAT}
@@ -26,113 +29,169 @@
 \maketitle
 
 \begin{frame}{De la sesión de PyTorch a esta}
-Ayer entrenamos un clasificador de MNIST, y miramos la exactitud en las
-imágenes de prueba después de cada época. Hoy: \textbf{CIFAR-10} y una red
-convolucional pequeña, en la GPU.
+Ayer entrenamos un clasificador. ¿Quién eligió estos valores?
 
-\medskip
-Pero, ¿quién eligió el ancho de la red, la tasa de aprendizaje, el tamaño del lote y las épocas?
-
-\begin{description}
-  \item[Buscar] ¿Cómo encontrar buenos valores sin probarlos todos?
-  \item[Ahorrar] ¿Cómo dejar de gastar tiempo en ensayos que van mal?
-  \item[Medir] ¿Cuánto vale de verdad el mejor modelo que encontramos?
-\end{description}
-\pregunta{Si elegimos mirando la exactitud de prueba, ¿sigue siendo una prueba?}
-\end{frame}
-
-\begin{frame}{CIFAR-10 y una red convolucional pequeña}
-\begin{columns}[c,onlytextwidth]
-\column{.42\textwidth}
-\begin{itemize}
-  \item 60\,000 fotos en color de $32 \times 32$ píxeles, 10 clases:
-        avión, automóvil, pájaro, gato, venado, perro, rana, caballo, barco, camión.
-  \item Mucho más difícil que MNIST: en unos minutos de entrenamiento,
-        entre 60\,\% y 85\,\% de exactitud.
-\end{itemize}
-\column{.56\textwidth}
+\bigskip
 \centering
-\begin{tikzpicture}[node distance=3mm, every node/.style={font=\scriptsize}]
-  \node[box,fill=cBlue!15] (in) {imagen\\$3\times32\times32$};
-  \node[box,fill=cPurple!20,right=of in] (c1) {2 conv.\\$w$ canales};
-  \node[box,fill=cPurple!20,right=of c1] (c2) {2 conv.\\$2w$};
-  \node[box,fill=cPurple!20,right=of c2] (c3) {conv.\\$4w$};
-  \node[box,fill=cOrange!20,below=6mm of c2] (out) {promedio y\\capa lineal: 10 clases};
-  \draw[arr] (in) -- (c1);
-  \draw[arr] (c1) -- node[above]{$\frac12$} (c2);
-  \draw[arr] (c2) -- node[above]{$\frac12$} (c3);
-  \draw[arr] (c3) |- (out);
+\begin{tikzpicture}[node distance=5mm and 12mm, every node/.style={font=\small}]
+  \node[box,fill=cBlue!15] (data) {datos};
+  \node[box,fill=cPurple!20,right=of data,minimum width=26mm,minimum height=9mm] (train) {entrenar};
+  \node[box,fill=cGreen!25,right=of train] (acc) {exactitud};
+  \draw[arr] (data) -- (train);
+  \draw[arr] (train) -- (acc);
+  \node[box,fill=cOrange!20,above left=7mm and -6mm of train] (k1) {ancho = ?};
+  \node[box,fill=cOrange!20,above right=7mm and -6mm of train] (k2) {tasa de aprendizaje = ?};
+  \node[box,fill=cOrange!20,below left=7mm and -6mm of train] (k3) {lote = ?};
+  \node[box,fill=cOrange!20,below right=7mm and -6mm of train] (k4) {épocas = ?};
+  \foreach \k in {k1,k2,k3,k4} \draw[arr,cOrange!80!black] (\k) -- (train);
 \end{tikzpicture}
 
-\medskip
-\small El ancho $w$ es un hiperparámetro: de 16 a 64 canales.
-\end{columns}
-\end{frame}
-
-\begin{frame}{Por qué en la GPU, y cómo alimentarla}
-\begin{itemize}
-  \item Una convolución es mucha aritmética por imagen: la GPU entrena
-        un ensayo en segundos; un núcleo de CPU, en minutos.
-  \item Colab gratuito tiene \textbf{un} núcleo de CPU: no alcanza para
-        preparar lotes y mantener ocupada a la GPU.
-  \item Por eso todo vive en la GPU: las 60\,000 imágenes como \texttt{uint8}
-        (180\,MB), la normalización y el aumento de datos (recortes y reflejos al azar).
-  \item Precisión mixta (\texttt{torch.autocast}): las convoluciones en
-        \texttt{float16}, en los núcleos tensoriales de la T4.
-\end{itemize}
-\pregunta{Muchos ensayos pequeños, una GPU: ¿qué limita cuántos caben a la vez?}
+\bigskip
+\begin{tikzpicture}[node distance=2mm,
+    q/.style={box, inner sep=4pt, text width=30mm, align=center, minimum height=11mm, font=\scriptsize}]
+  \node[q,fill=cPurple!12] (a) {\textbf{Plantear}\\¿qué problema es?};
+  \node[q,fill=cBlue!12,right=of a] (b) {\textbf{Buscar}\\¿sin probarlo todo?};
+  \node[q,fill=cOrange!12,right=of b] (c) {\textbf{Ahorrar}\\¿cortar lo que va mal?};
+  \node[q,fill=cGreen!15,right=of c] (d) {\textbf{Medir}\\¿cuánto vale el mejor?};
+\end{tikzpicture}
 \end{frame}
 
 \begin{frame}{Parámetros e hiperparámetros}
 \begin{columns}[T,onlytextwidth]
 \column{.48\textwidth}
-\textbf{Parámetros}
-\begin{itemize}
-  \item Los pesos y sesgos de la red.
-  \item Los aprende el descenso de gradiente.
-  \item Cientos de miles de números.
-\end{itemize}
-\column{.48\textwidth}
-\textbf{Hiperparámetros}
-\begin{itemize}
-  \item Ancho de la red, tasa de aprendizaje, tamaño del lote,
-        \texttt{weight\_decay}, aumento de datos, optimizador, épocas.
-  \item Los fija usted antes de entrenar.
-  \item Para evaluar uno hay que entrenar un modelo completo.
-\end{itemize}
-\end{columns}
+\centering
+\textbf{\color{cBlue}Parámetros}: se aprenden
 
-\bigskip
-Ajustar hiperparámetros es optimizar una función cara, con ruido y sin
-gradiente: entrenar con unos valores, medir, comparar.
+\medskip
+\begin{tikzpicture}[every node/.style={font=\small}]
+  \node[circle,draw,fill=cPurple!15,minimum size=9mm] (sum) at (0,0) {$\sum$};
+  \node[box,fill=cGreen!20,right=6mm of sum] (act) {$\sigma$};
+  \node[right=6mm of act] (y) {$y$};
+  \foreach \i/\yy in {1/1.1,2/0,3/-1.1} {
+    \node (x\i) at (-2.4,\yy) {$x_\i$};
+    \draw[arr] (x\i) -- node[above,sloped,cBlue,font=\scriptsize]{$w_\i$} (sum);
+  }
+  \node[cBlue] (b) at (0,1.3) {$b$};
+  \draw[arr,cBlue] (b) -- (sum);
+  \draw[arr] (sum) -- (act);
+  \draw[arr] (act) -- (y);
+\end{tikzpicture}
+\[
+  y = \sigma\bigl({\color{cBlue}w_1}x_1 + {\color{cBlue}w_2}x_2 + {\color{cBlue}w_3}x_3 + {\color{cBlue}b}\bigr)
+\]
+\small Una neurona: los pesos $w_i$ y el sesgo $b$.\\
+Una red tiene cientos de miles.
+\column{.48\textwidth}
+\centering
+\textbf{\color{cOrange!85!black}Hiperparámetros}: se fijan antes
+
+\medskip
+\begin{tikzpicture}[x=11.5mm,y=7mm,n/.style={circle,draw,fill=cPurple!15,inner sep=0pt,minimum size=3.8mm}]
+  \foreach \j in {1,2,3} \node[n] (i\j) at (0,{2-\j}) {};
+  \foreach \l in {1,2,3} \foreach \j in {1,...,4} \node[n] (h\l\j) at (\l,{2.5-\j}) {};
+  \foreach \j in {1,2} \node[n] (o\j) at (4,{1.5-\j}) {};
+  \begin{scope}[gray!70, very thin]
+    \foreach \a in {1,2,3} \foreach \b in {1,...,4} \draw (i\a) -- (h1\b);
+    \foreach \a in {1,...,4} \foreach \b in {1,...,4} { \draw (h1\a) -- (h2\b); \draw (h2\a) -- (h3\b); }
+    \foreach \a in {1,...,4} \foreach \b in {1,2} \draw (h3\a) -- (o\b);
+  \end{scope}
+  \draw[decorate,decoration={brace,amplitude=4pt,mirror},cOrange!85!black,thick]
+    (0.8,-2.0) -- node[below=4pt,font=\scriptsize]{profundidad} (3.2,-2.0);
+  \draw[decorate,decoration={brace,amplitude=4pt},cOrange!85!black,thick]
+    (4.5,1.7) -- node[right=4pt,font=\scriptsize]{ancho} (4.5,-1.7);
+\end{tikzpicture}
+\[
+  w \leftarrow w - \underbrace{{\color{cOrange!85!black}\eta}}_{\mathclap{\text{tasa de aprendizaje}}}\,\nabla_{w} L
+\]
+\small Evaluar un valor es entrenar un modelo completo.
+\end{columns}
 \end{frame}
 
-\begin{frame}[fragile]{El espacio de búsqueda}
+\begin{frame}{Un problema de optimización, dentro de otro}
 \begin{columns}[c,onlytextwidth]
-\column{.52\textwidth}
-\footnotesize
-\begin{verbatim}
-def suggest(trial):
-    opt = trial.suggest_categorical(
-        "optimizer", ["adamw", "sgd"])
-    width = trial.suggest_int(
-        "width", 16, 64, log=True)
-    if opt == "adamw":
-        lr = trial.suggest_float(
-            "lr", 1e-4, 1e-1, log=True)
-    else:
-        lr = trial.suggest_float(
-            "lr", 1e-3, 1.0, log=True)
-        momentum = trial.suggest_float(
-            "momentum", 0.0, 0.99)
-\end{verbatim}
-\column{.44\textwidth}
+\column{.5\textwidth}
+\[
+  \lambda^{*} = \arg\max_{\lambda \in \Lambda}\;
+  \underbrace{V\bigl(\,\overbrace{A(D_{\text{entr}}, \lambda)}^{\text{entrenar}},\; D_{\text{val}}\bigr)}_{f(\lambda)\text{: medir}}
+\]
+\begin{itemize}
+  \item \textbf{Adentro}: el entrenamiento ajusta los pesos, con $\lambda$ fijo.
+  \item \textbf{Afuera}: la búsqueda ajusta $\lambda$, y cada evaluación de
+        $f$ es un entrenamiento completo: un \emph{ensayo}.
+\end{itemize}
+\column{.46\textwidth}
+\centering
+\begin{tikzpicture}[node distance=5mm, every node/.style={font=\small}]
+  \node[box,fill=cPurple!20] (prop) {proponer $\lambda$};
+  \node[box,fill=cBlue!15,below=of prop] (train) {entrenar con $\lambda$};
+  \node[box,fill=cGreen!25,below=of train] (val) {medir en validación};
+  \node[box,fill=cOrange!20,right=7mm of train] (hist) {historial\\$(\lambda_i, f_i)$};
+  \draw[arr] (prop) -- (train);
+  \draw[arr] (train) -- (val);
+  \draw[arr] (val) -| (hist);
+  \draw[arr] (hist) |- (prop);
+\end{tikzpicture}
+\end{columns}
+\pregunta{¿Qué métodos de búsqueda ignoran el historial al proponer?}
+\end{frame}
+
+\begin{frame}{Por qué es un problema difícil}
+\centering
+\begin{tikzpicture}[every node/.style={font=\small},
+    note/.style={align=center, font=\scriptsize, text width=40mm},
+    link/.style={gray, thin}]
+  \node[box,fill=cPurple!20,minimum height=9mm] (lam) {$\lambda$};
+  \node[box,fill=black!75,text=white,minimum width=40mm,minimum height=14mm,right=20mm of lam] (f)
+       {entrenar y medir\\caja negra $f$};
+  \node[box,fill=cGreen!25,minimum height=9mm,right=20mm of f] (out) {$f(\lambda) + \varepsilon$};
+  \draw[arr] (lam) -- (f);
+  \draw[arr] (f) -- (out);
+  \node[note,above=9mm of lam] (n1) {\textbf{\color{cOrange!85!black}Espacio mixto}\\reales, enteros, categorías, condiciones};
+  \node[note,below=9mm of lam] (n2) {\textbf{\color{cOrange!85!black}Pocas importan}\\y no se sabe cuáles};
+  \node[note,above=9mm of f] (n3) {\textbf{\color{cOrange!85!black}Cara}\\segundos, horas o días por ensayo};
+  \node[note,below=9mm of f] (n4) {\textbf{\color{cOrange!85!black}Sin gradiente}\\no se deriva respecto al número de capas};
+  \node[note,above=9mm of out] (n5) {\textbf{\color{cOrange!85!black}Con ruido}\\otra semilla, otro resultado};
+  \draw[link] (n1) -- (lam); \draw[link] (n2) -- (lam);
+  \draw[link] (n3) -- (f); \draw[link] (n4) -- (f);
+  \draw[link] (n5) -- (out);
+\end{tikzpicture}
+
+\pregunta{Dado lo que ya medí, ¿dónde gasto el siguiente ensayo?}
+\end{frame}
+
+\begin{frame}{El espacio de búsqueda}
+\begin{columns}[c,onlytextwidth]
+\column{.5\textwidth}
+\centering\footnotesize
+\begin{tabular}{@{}lll@{}}
+  \toprule
+  Hiperparámetro & Tipo & Escala \\
+  \midrule
+  tasa de aprendizaje & real & logarítmica \\
+  ancho de la red & entero & logarítmica \\
+  \emph{dropout} & real & lineal \\
+  optimizador & categoría & \\
+  momento & real & solo con SGD \\
+  \bottomrule
+\end{tabular}
+
+\medskip
+\begin{tikzpicture}[node distance=3mm and 5mm, every node/.style={font=\scriptsize}]
+  \node[box,fill=cPurple!20] (opt) {optimizador};
+  \node[box,fill=cBlue!15,below left=of opt] (adam) {AdamW};
+  \node[box,fill=cBlue!15,below right=of opt] (sgd) {SGD};
+  \node[box,fill=cOrange!20,below=of sgd] (mom) {momento};
+  \draw[arr] (opt) -- (adam);
+  \draw[arr] (opt) -- (sgd);
+  \draw[arr] (sgd) -- (mom);
+\end{tikzpicture}
+\column{.46\textwidth}
 \begin{itemize}
   \item Un intervalo y una escala por hiperparámetro.
   \item Escala logarítmica cuando importa el orden de magnitud:
         de $10^{-4}$ a $10^{-3}$ cuenta tanto como de $10^{-2}$ a $10^{-1}$.
-  \item En Optuna el espacio es código (\emph{define-by-run}):
-        puede tener condiciones, como el momento solo con SGD.
+  \item Espacio condicional: el momento solo existe si el optimizador es SGD.
+  \item El espacio también se elige: lo que queda fuera no se encuentra.
 \end{itemize}
 \end{columns}
 \end{frame}
@@ -165,7 +224,48 @@ que importa; el azar, 9. (Bergstra y Bengio, 2012)
 \pregunta{Con cuatro hiperparámetros y 32 ensayos, ¿cuántos valores de \texttt{lr} prueba una rejilla?}
 \end{frame}
 
-\begin{frame}{TPE: proponer donde están los buenos ensayos}
+\begin{frame}{Usar el historial: optimización bayesiana}
+\begin{columns}[c,onlytextwidth]
+\column{.5\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=7.4cm, height=4.8cm,
+  xlabel={$\lambda$}, ylabel={$f(\lambda)$},
+  xmin=0, xmax=4, ymin=0.3, ymax=1.0, xtick=\empty, ytick=\empty,
+  legend style={draw=none, fill=none, font=\scriptsize, at={(0.98,0.98)}, anchor=north east},
+  samples=120, domain=0:4,
+  declare function={
+    m(\x) = 0.6 + 0.15*sin(deg(1.5*\x + 0.5));
+    s(\x) = 0.4*(1-exp(-(\x-0.4)^2/0.3))*(1-exp(-(\x-1.3)^2/0.3))
+               *(1-exp(-(\x-2.1)^2/0.3))*(1-exp(-(\x-3.6)^2/0.3));
+  },
+]
+  \addplot[name path=up, draw=none, forget plot] {m(x) + s(x)};
+  \addplot[name path=lo, draw=none, forget plot] {m(x) - s(x)};
+  \addplot[cBlue!18, forget plot] fill between[of=up and lo];
+  \addplot[cBlue, thick] {m(x)};
+  \addlegendentry{modelo sustituto}
+  \addplot[only marks, mark=*, mark size=1.8pt, black]
+    coordinates {(0.4,{m(0.4)}) (1.3,{m(1.3)}) (2.1,{m(2.1)}) (3.6,{m(3.6)})};
+  \addlegendentry{ensayos hechos}
+  \draw[cOrange, dashed, thick] (axis cs:0.85,0.3) -- (axis cs:0.85,0.86);
+  \node[font=\scriptsize, cOrange!80!black, anchor=south west] at (axis cs:0.9,0.31) {siguiente ensayo};
+\end{axis}
+\end{tikzpicture}
+\column{.46\textwidth}
+\begin{enumerate}
+  \item Ajuste un \textbf{modelo sustituto} barato de $f$ a los ensayos
+        hechos: una predicción y su incertidumbre.
+  \item Una \textbf{función de adquisición} puntúa cada $\lambda$: alto donde
+        la predicción es buena (\emph{explotar}) o incierta (\emph{explorar}).
+  \item Entrene en el $\lambda$ con mejor puntaje, y repita.
+\end{enumerate}
+Decidir el siguiente ensayo cuesta milisegundos; hacerlo, minutos.
+\end{columns}
+\end{frame}
+
+\begin{frame}{Un sustituto sencillo: TPE}
 \begin{columns}[c,onlytextwidth]
 \column{.5\textwidth}
 \centering
@@ -193,28 +293,8 @@ que importa; el azar, 9. (Bergstra y Bengio, 2012)
   \item Propone valores donde $\ell(x)/g(x)$ es grande: parecidos a los
         buenos y distintos de los malos.
 \end{enumerate}
-Es el muestreador por defecto de Optuna.
+Maneja bien espacios mixtos y condicionales, y escala a muchos ensayos.
 \end{columns}
-\end{frame}
-
-\begin{frame}[fragile]{Optuna: estudio, ensayo, función objetivo}
-\begin{verbatim}
-import optuna
-
-def objective(trial):
-    params = suggest(trial)                   # el espacio de búsqueda
-    result = train_and_score(**params)        # entrenar un modelo
-    return result["accuracy"]["validation"]   # lo que se maximiza
-
-study = optuna.create_study(direction="maximize",
-                            sampler=optuna.samplers.TPESampler(seed=0))
-study.optimize(objective, n_trials=40)
-print(study.best_params, study.best_value)
-\end{verbatim}
-\begin{itemize}
-  \item El \textbf{estudio} guarda todos los ensayos; el \textbf{muestreador} decide qué proponer.
-  \item La función objetivo devuelve la exactitud en \textbf{validación}, nunca en prueba.
-\end{itemize}
 \end{frame}
 
 \begin{frame}{Poda: detener temprano los ensayos que van mal}
@@ -240,14 +320,15 @@ print(study.best_params, study.best_value)
 \end{tikzpicture}
 \column{.46\textwidth}
 \begin{itemize}
-  \item Después de cada época: \texttt{trial.report(acc, epoch)}.
-  \item Si \texttt{trial.should\_prune()}: \texttt{raise optuna.TrialPruned()}.
-  \item \texttt{MedianPruner}: poda si el ensayo va por debajo de la mediana de
-        los anteriores en la misma época.
-  \item El tiempo ahorrado se gasta en más ensayos.
+  \item La curva de aprendizaje es una medición barata y aproximada del
+        resultado final (\emph{multifidelidad}).
+  \item Regla de la mediana: pode el ensayo que va por debajo de la mediana
+        de los anteriores en la misma época.
+  \item Mitades sucesivas e Hyperband: muchos ensayos con poco presupuesto;
+        solo la mejor fracción recibe más.
 \end{itemize}
-\pregunta{¿Qué ensayos buenos podría podar por error?}
 \end{columns}
+\pregunta{El tiempo ahorrado se gasta en más ensayos. ¿Qué ensayos buenos podría podar por error?}
 \end{frame}
 
 \section{El peligro: elegir con los datos con que se mide}
@@ -258,12 +339,35 @@ print(study.best_params, study.best_value)
   = \underbrace{\text{exactitud real}}_{\text{lo que queremos}}
   + \underbrace{\text{ruido}}_{\substack{\text{qué imágenes tocaron,}\\\text{qué semilla}}}
 \]
+\begin{columns}[c,onlytextwidth]
+\column{.5\textwidth}
 \begin{itemize}
   \item Elegir el mejor de $n$ ensayos es tomar un \textbf{máximo}.
-  \item El ganador ganó, en parte, porque su ruido cayó a su favor en
-        \emph{esas} imágenes. En imágenes nuevas esa suerte no se repite.
+  \item El ganador ganó, en parte, por suerte en \emph{esas} imágenes.
+        En imágenes nuevas esa suerte no se repite.
   \item Más ensayos, más oportunidades de suerte; menos imágenes, más ruido.
 \end{itemize}
+\column{.46\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=6.8cm, height=5.2cm,
+  xlabel={ocho ensayos igual de buenos}, ylabel={exactitud},
+  xmin=0.3, xmax=8.7, ymin=0.58, ymax=0.74, xtick=\empty, ytick=\empty,
+  label style={font=\scriptsize},
+]
+  \draw[cBlue, dashed, thick] (axis cs:0.3,0.65) -- (axis cs:8.7,0.65);
+  \node[font=\scriptsize, cBlue, anchor=south west] at (axis cs:0.35,0.65) {real};
+  \addplot[only marks, mark=*, mark size=1.8pt, cOrange]
+    coordinates {(1,0.632) (2,0.668) (3,0.645) (4,0.611) (5,0.702) (6,0.674) (7,0.612) (8,0.676)};
+  \draw[cOrange!85!black, thick] (axis cs:5,0.702) circle[radius=4pt];
+  \node[font=\scriptsize, cOrange!85!black, anchor=south] at (axis cs:5,0.711) {el elegido};
+  \addplot[only marks, mark=square*, mark size=1.8pt, cBlue] coordinates {(5,0.656)};
+  \draw[arr, gray] (axis cs:5,0.694) -- (axis cs:5,0.664);
+  \node[font=\scriptsize, cBlue, anchor=north west] at (axis cs:5.2,0.648) {en datos nuevos};
+\end{axis}
+\end{tikzpicture}
+\end{columns}
 \pregunta{Si elige con el conjunto de prueba, ¿con qué datos se da cuenta?}
 \end{frame}
 
@@ -297,7 +401,7 @@ print(study.best_params, study.best_value)
         tamaño de las diferencias por las que se elige.
   \item Con $m = 1000$: menos de un punto.
 \end{itemize}
-Lo reproduce la sección 3 del cuaderno.
+Red convolucional pequeña; lo reproduce la sección 3 del cuaderno.
 \end{columns}
 \end{frame}
 
@@ -366,37 +470,55 @@ Lo reproduce la sección 3 del cuaderno.
 \end{enumerate}
 \end{frame}
 
-\begin{frame}[fragile]{Ensayos en paralelo: un estudio compartido}
+\begin{frame}{HPO en un clúster: ensayos en paralelo}
 \begin{columns}[c,onlytextwidth]
-\column{.42\textwidth}
+\column{.4\textwidth}
 \centering
 \begin{tikzpicture}[node distance=4mm]
   \node[box,fill=cBlue!15] (w1) {proceso 1};
   \node[box,fill=cBlue!15,below=of w1] (w2) {proceso 2};
-  \node[box,fill=cBlue!15,below=of w2] (w3) {tarea $k$ del arreglo};
+  \node[box,fill=cBlue!15,below=of w2] (w3) {proceso $k$};
   \node[cylinder, shape border rotate=90, aspect=.25, draw, fill=cOrange!20,
-        minimum height=18mm, minimum width=18mm, align=center, right=14mm of w2] (j)
-        {bitácora\\del estudio};
+        minimum height=18mm, minimum width=18mm, align=center, right=12mm of w2] (j)
+        {historial\\compartido};
   \foreach \w in {w1,w2,w3} \draw[arr, {Stealth[length=2mm]}-{Stealth[length=2mm]}] (\w.east) -- (j.west);
 \end{tikzpicture}
-\column{.56\textwidth}
-\footnotesize
-\begin{verbatim}
-#SBATCH --partition=nukwa-l40s
-#SBATCH --array=0-7
-#SBATCH --gres=gpu:1
-python3 -m course_hpc.optuna_worker \
-    ~/optuna/cifar.log cifar \
-    results/tuning_from_notebook.py \
-    --trials 10
-\end{verbatim}
+\column{.58\textwidth}
 \begin{itemize}
-  \item Sin planificador: cada proceso carga el estudio y pide su siguiente ensayo.
-  \item Una GPU por proceso: en Colab, dos procesos comparten una.
-  \item \texttt{JournalFileBackend} en un sistema de archivos compartido;
-        con cientos de procesos, una base de datos.
+  \item Los ensayos son independientes: rejilla y azar se reparten entre
+        $k$ procesos sin pérdida.
+  \item Los métodos que usan el historial son secuenciales por naturaleza:
+        con $k$ ensayos en curso, cada propuesta se hace con menos información.
+  \item Sin planificador central: cada proceso lee el historial, propone,
+        entrena y escribe su resultado (asíncrono).
+  \item En un clúster: un arreglo de tareas, una GPU por proceso y el
+        historial en un sistema de archivos compartido o una base de datos.
 \end{itemize}
 \end{columns}
+\pregunta{Con 8 procesos y 16 ensayos en total, ¿cuánto se parece TPE al azar?}
+\end{frame}
+
+\begin{frame}{De los conceptos a Optuna}
+\centering
+\begin{tabular}{ll}
+  \toprule
+  Concepto & En Optuna \\
+  \midrule
+  historial de ensayos & \texttt{Study} \\
+  un ensayo, y su $\lambda$ & \texttt{Trial}, \texttt{trial.suggest\_float(...)} \\
+  $f(\lambda)$ & la función objetivo: entrena y mide en validación \\
+  estrategia de búsqueda & \texttt{GridSampler}, \texttt{RandomSampler}, \texttt{TPESampler} \\
+  parada temprana & \texttt{MedianPruner}, \texttt{HyperbandPruner} \\
+  historial compartido & \texttt{JournalStorage}, \texttt{RDBStorage} \\
+  \bottomrule
+\end{tabular}
+
+\bigskip
+\raggedright
+El espacio de búsqueda es código que se ejecuta en cada ensayo
+(\emph{define-by-run}): las condiciones son un \texttt{if}.
+
+Las mismas piezas existen en Ray Tune, Ax, SMAC o KerasTuner.
 \end{frame}
 
 \begin{frame}{Manos a la obra: \texttt{06-optuna}}
@@ -418,19 +540,22 @@ python3 -m course_hpc.optuna_worker \
 
 \bigskip
 \centering
-Colab: \texttt{colab/06-optuna.ipynb}, con GPU T4.\\
-La celda siguiente al ejercicio lo verifica.
+CIFAR-10 y una red convolucional pequeña, con Optuna.\\
+Colab: \texttt{colab/06-optuna.ipynb}, con GPU T4.
 \end{frame}
 
 \begin{frame}{Para leer más}
 \begin{itemize}
-  \item \href{https://optuna.readthedocs.io/en/stable/tutorial/index.html}{Tutorial de Optuna}
-        y \href{https://optuna.readthedocs.io/en/stable/tutorial/10_key_features/004_distributed.html}{optimización distribuida}
-  \item T. Akiba et al., \emph{Optuna: A Next-generation Hyperparameter Optimization Framework}, KDD 2019
+  \item M. Feurer, F. Hutter, \emph{Hyperparameter Optimization}, cap. 1 de
+        \emph{Automated Machine Learning}, Springer, 2019
   \item J. Bergstra, Y. Bengio, \emph{Random Search for Hyper-Parameter Optimization}, JMLR 13, 2012
   \item J. Bergstra et al., \emph{Algorithms for Hyper-Parameter Optimization} (TPE), NeurIPS 2011
+  \item L. Li et al., \emph{Hyperband: A Novel Bandit-Based Approach to
+        Hyperparameter Optimization}, JMLR 18, 2018
   \item G. Cawley, N. Talbot, \emph{On Over-fitting in Model Selection and Subsequent
         Selection Bias in Performance Evaluation}, JMLR 11, 2010
+  \item T. Akiba et al., \emph{Optuna: A Next-generation Hyperparameter Optimization
+        Framework}, KDD 2019, y el \href{https://optuna.readthedocs.io/en/stable/tutorial/index.html}{tutorial de Optuna}
 \end{itemize}
 \end{frame}
 \end{document}

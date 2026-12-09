@@ -13,6 +13,7 @@ inmediata.
 | `units/01-pytorch/lesson.ipynb` | tensores, autograd, un modelo `nn.Module`, el ciclo de entrenamiento, y medir bien en la GPU (4 ejercicios) |
 | `units/02-flax/lesson.ipynb` | el mismo clasificador con JAX y Flax NNX, el paso de entrenamiento compilado, y la comparación con PyTorch (3 ejercicios) |
 | `units/03-extra/lesson.ipynb` | **opcional**, si sobra tiempo: una red convolucional en PyTorch y la matriz de confusión (3 ejercicios) |
+| `units/04-mpi/lesson.ipynb` | MPI con Python (mpi4py), para la sesión de memoria distribuida: mensajes, operaciones colectivas y el `Allreduce` con el que se entrena en varias GPU (3 ejercicios, 30 min, sin GPU) |
 
 ## En resumen: qué abrir
 
@@ -191,7 +192,7 @@ comprobar que todo funciona), defina la variable de entorno
 | Qué | Dónde |
 |---|---|
 | Las lecciones | `units/<lección>/lesson.ipynb` (y un `README.md` con sus secciones) |
-| Las mismas lecciones para Colab | `colab/<lección>.ipynb` (`01-pytorch`, `02-flax`, `03-extra`) |
+| Las mismas lecciones para Colab | `colab/<lección>.ipynb` (`01-pytorch`, `02-flax`, `03-extra`, `04-mpi`) |
 | Preparación de Kabré | `00-setup-kabre.ipynb`, `jobs/kabre/` |
 | Código de apoyo (datos, verificaciones de los ejercicios, mediciones) | `src/course_dl/` |
 | Diapositivas | `slides/pytorch-flax.pdf` |
