@@ -12,7 +12,17 @@ from typing import Any
 
 # Versions are read from distribution metadata, so that listing them never
 # imports (or initialises a GPU through) the package itself.
-TRACKED_PACKAGES = ("numpy", "torch", "triton", "jax", "jaxlib", "flax", "optax", "matplotlib")
+TRACKED_PACKAGES = (
+    "numpy",
+    "torch",
+    "triton",
+    "jax",
+    "jaxlib",
+    "flax",
+    "optax",
+    "matplotlib",
+    "mpi4py",
+)
 
 THREAD_VARIABLES = ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS")
 
