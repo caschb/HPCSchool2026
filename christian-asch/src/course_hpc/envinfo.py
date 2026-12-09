@@ -30,6 +30,7 @@ TRACKED_PACKAGES = (
     "jaxlib",
     "flax",
     "torch",
+    "optuna",
     "cudf-cu12",
 )
 

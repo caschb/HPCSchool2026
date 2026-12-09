@@ -9,7 +9,7 @@ cuaderno con un ejercicio con verificación.
 |---|---|---|
 | 1. Computación intranodo, teoría y Numba | lunes 11:00-13:00 | un paso de calor compilado y paralelo, y un barrido de hilos que muestra dónde deja de escalar |
 | 2. Computación acelerada, teoría y JAX | martes 08:30-10:30 | un solucionador compilado con jit con una comparación CPU/GPU validada, y un parámetro ajustado por diferenciación automática |
-| 3. Dask y PyTorch | miércoles 11:00-13:00 | un barrido de hiperparámetros de un clasificador de PyTorch, verificado, con trabajadores de Dask y una elección medida del tamaño de las tareas |
+| 3. Optimización de hiperparámetros con Optuna | miércoles 11:00-13:00 | un estudio de Optuna sobre un clasificador de PyTorch, elegido con validación y medido una vez en prueba, y una medición de cuánto engaña elegir con los datos de prueba |
 | 4. Visualización científica (Seaborn, HoloViews) | jueves 11:00-13:00 | una figura estadística cuya banda está nombrada, y una vista interactiva exportada con su procedencia |
 
 ## Público y requisitos previos
@@ -42,24 +42,24 @@ sus datos de referencia.
 
 Al terminar el cuaderno de CuPy, presente [Simulación científica con JAX](../../../slides/04-jax.pdf) como introducción a los dos cuadernos de JAX.
 
-**Sesión 3 - miércoles: Dask y PyTorch** (11:00-13:00)
+**Sesión 3 - miércoles: Optimización de hiperparámetros con Optuna** (11:00-13:00)
 
 | Hora | Min | Actividad | Material |
 |---|---:|---|---|
-| 11:00-13:00 | 120 | Dask y PyTorch: grafos de tareas y un barrido de hiperparámetros con trabajadores en Slurm | [`06-dask`](../../../units/06-dask/README.md): Grafos de tareas, bloques y cuándo basta un arreglo de trabajos; Un clúster local y el tamaño de una tarea; Un barrido de hiperparámetros con trabajadores en Slurm; Comparar, rendir cuentas de los recursos y limpiar |
+| 11:00-11:20 | 20 | Teoría (diapositivas): hiperparámetros, rejilla, azar y TPE, poda, y por qué no se ajusta contra el conjunto de prueba | [`slides/06-optuna.pdf`](../../../slides/06-optuna.pdf) |
+| 11:20-13:00 | 100 | Optuna sobre el clasificador de MNIST de la sesión de PyTorch | [`06-optuna`](../../../units/06-optuna/README.md): Hiperparámetros, y tres conjuntos de datos; Un estudio de Optuna: rejilla, azar y TPE; El peligro: elegir con los mismos datos con que se mide; Poda de ensayos malos, y el ejercicio; Una sola medición en el conjunto de prueba; Ensayos en paralelo con un almacenamiento compartido |
 
-**La sesión 3 se trabaja en Google Colab**: `colab/06-dask.ipynb`, subido a
+**La sesión 3 se trabaja en Google Colab**: `colab/06-optuna.ipynb`, subido a
 Colab con el entorno de ejecución por defecto (CPU; no hace falta GPU). Colab
-ya trae PyTorch, y la primera celda instala Dask. Con las 2 CPU de Colab, la
-sección 3 corre con trabajadores locales; el barrido completo tarda uno o
-dos minutos. Quien imparte puede mostrar los trabajadores en Slurm desde
-Kabré.
+ya trae PyTorch, y la primera celda instala Optuna. Cada ensayo entrena en
+un núcleo durante menos de un segundo a pocos segundos; todas las celdas del
+cuaderno juntas tardan unos minutos en una máquina gratuita de Colab.
 
-La lección sigue funcionando en Kabré, para quien quiera probar los
-trabajadores en Slurm después: actualice el repositorio
+La lección también funciona en Kabré: actualice el repositorio
 (`cd ~/HPCSchool2026 && git pull`) y vuelva a ejecutar
-`christian-asch/00-setup-kabre.ipynb`, que ahora también instala PyTorch
-para CPU (cerca de 1 GB en el directorio personal; un minuto más).
+`christian-asch/00-setup-kabre.ipynb`, que instala Optuna y PyTorch para CPU
+(cerca de 1 GB en el directorio personal). La sección 6 muestra cómo repartir
+los ensayos de un estudio en un arreglo de trabajos de Slurm.
 
 **Sesión 4 - jueves: Visualización científica (Seaborn, HoloViews)** (11:00-13:00)
 
@@ -72,20 +72,23 @@ Enseñanza y práctica: 480 min.
 
 ## Teoría
 
-Las sesiones 1 y 2 abren con diapositivas: la presentación de *conceptos de
-CPU* (núcleos, cachés, procesos e hilos, el GIL, la ley de Amdahl, el muro
-de la memoria; 16 cuadros) y la de *conceptos de GPU* (modelo de ejecución,
-kernels y warps, memoria y transferencias, precisión; 15 cuadros). Están en
-`slides/02-cpu.pdf` y `slides/03-gpu.pdf`. Las sesiones 3 y 4 no tienen
-diapositivas: la teoría es la primera sección de cada cuaderno (grafos de
-tareas y planificadores; tablas en formato largo y principios para
-graficar), y se enseña desde el cuaderno.
+Las sesiones 1, 2 y 3 abren con diapositivas: la presentación de *conceptos
+de CPU* (núcleos, cachés, procesos e hilos, el GIL, la ley de Amdahl, el muro
+de la memoria; 16 cuadros), la de *conceptos de GPU* (modelo de ejecución,
+kernels y warps, memoria y transferencias, precisión; 15 cuadros) y la de
+*optimización de hiperparámetros* (espacios de búsqueda, rejilla, azar y TPE,
+poda, el sesgo de elegir con los datos de prueba, validación cruzada,
+ensayos en paralelo). Están en `slides/02-cpu.pdf`, `slides/03-gpu.pdf` y
+`slides/06-optuna.pdf` (fuente Beamer `slides/06-optuna.tex`). La sesión 4
+no tiene diapositivas: la teoría es la primera sección de cada cuaderno
+(tablas en formato largo y principios para graficar), y se enseña desde el
+cuaderno.
 
 ## Antes de las sesiones
 
 | Dónde | Preparación |
 |---|---|
-| Kabré | Cada participante clona el repositorio de la escuela en `~/HPCSchool2026` y, en `christian-asch/`, ejecuta `00-setup-kabre.ipynb` una sola vez (unos cinco minutos; instala Dask, PyTorch para CPU, Seaborn y los paquetes de HoloViz junto al entorno `Python4HPC` del sitio, que ya tiene Numba, CuPy y JAX). Kernel: *Course (Python4HPC)*. Vea el README de este directorio. |
+| Kabré | Cada participante clona el repositorio de la escuela en `~/HPCSchool2026` y, en `christian-asch/`, ejecuta `00-setup-kabre.ipynb` una sola vez (unos cinco minutos; instala Optuna, PyTorch para CPU, Seaborn y los paquetes de HoloViz junto al entorno `Python4HPC` del sitio, que ya tiene Numba, CuPy y JAX). Kernel: *Course (Python4HPC)*. Vea el README de este directorio. |
 | Google Colab | Nada por adelantado. Cada lección tiene una copia en `colab/` cuya primera celda descarga el curso e instala lo que falta. |
 | Su propia máquina | Con `git` y uv instalados, clone el repositorio y ejecute `uv sync --python 3.12 --extra sessions --extra local` en `christian-asch/` (agregue `--extra gpu` en Linux con una GPU NVIDIA). Kernel: *Python 3 (ipykernel)*. Vea el README de este directorio. |
 
@@ -96,7 +99,7 @@ cada sesión:
 |---|---|---|---|---|
 | 1 | `kura` | 8 | 16 GB | 3 |
 | 2 | `nukwa-l40s` o `nukwa-v100` | 4 | 16 GB | 3 |
-| 3 | `kura` (opcional: la sesión 3 se trabaja en Colab) | 4 | 16 GB | 3 |
+| 3 | `kura` (opcional: la sesión 3 se trabaja en Colab) | 4 | 8 GB | 3 |
 | 4 | `kura` | 2 | 8 GB | 3 |
 
 ## Cuando los recursos de Kabré no alcanzan
@@ -108,7 +111,7 @@ los mismos archivos.
 |---|---|---|---|
 | 1 | 8 CPU por participante en `kura` | Funciona, con 2 CPU: las tablas de hilos llegan solo a 2 hilos. Muestre las salidas con 8 núcleos guardadas en los cuadernos de Kabré y los registros de referencia de un nodo exclusivo que trae `02-cpu-threads`. | Funciona; las tablas de hilos llegan hasta los núcleos de la máquina. |
 | 2 | GPU: 7 nodos L40S y 4 V100, compartidas por todas las personas cuyo trabajo cae en un nodo | Funciona en el entorno gratuito con T4; float64 es lento en una T4, como en la L40S. Un reparto razonable: participantes en parejas en Kabré y el resto en Colab. | Con una GPU NVIDIA en Linux (`--extra gpu`), todo funciona. Sin ella, `04-jax-basics` y `05-jax-autodiff` corren en la CPU y `03-gpu-concepts` no corre. |
-| 3 | trabajos de trabajadores: 2 por participante, de 4 núcleos cada uno, además de la sesión de Jupyter | Las secciones 1 y 2 son iguales (Colab ya trae PyTorch). La sección 3 corre con 2 trabajadores locales en lugar de trabajos de Slurm; el barrido tarda más. Demuestre el clúster con trabajadores en Slurm desde la sesión de Kabré de quien imparte. | Igual que en Colab: trabajadores locales, uno por núcleo hasta cuatro. |
+| 3 | poco: una sesión de Jupyter de 4 núcleos por participante (2 bastan) | Funciona (es la plataforma principal de esta sesión). La sección 6 corre 2 procesos en lo que es un solo núcleo físico, así que acelera poco. | Funciona; la sección 6 usa hasta 4 procesos. |
 | 4 | poco (1-2 CPU por participante) | Funciona. | Funciona. |
 
 ## Hardware y condiciones de la entrega
@@ -130,10 +133,11 @@ Todo lo que se nombra aquí está en este directorio.
 - Sesión 2: el ejercicio de `vmap` en
   `units/04-jax-basics/exercises/jax_heat.py`; la comparación CPU/GPU de
   `04-jax-basics` en otra GPU (`colab/04-jax-basics.ipynb` en una T4).
-- Sesión 3: las preguntas finales de `units/06-dask/lesson.ipynb`, incluida
-  la de si el barrido pudo haber sido un arreglo de trabajos de Slurm; un
-  barrido más fino alrededor del mejor modelo, con varias semillas por
-  configuración.
+- Sesión 3: las preguntas finales de `units/06-optuna/lesson.ipynb`,
+  incluida la medición del sesgo con los ensayos de TPE; un estudio con
+  varias semillas por configuración (el promedio como objetivo), o con
+  validación cruzada; el arreglo de trabajos de Slurm de la sección 6 en
+  Kabré.
 - Sesión 4: el conjunto de datos `large` en la sección 3 de `08-holoviz`; el
   explorador de Panel `units/08-holoviz/supplied/explorer.py`, que también
   se puede servir como aplicación web (el comando está al inicio del

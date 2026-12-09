@@ -36,6 +36,7 @@ sessions = [
     "datashader>=0.17",
     "jax>=0.5",
     "optax>=0.2",
+    "optuna>=4.2",
 ]
 # What Kabré and Colab provide and your own machine may not. Kept apart from
 # `sessions` so that the site installs never replace the site's own builds.

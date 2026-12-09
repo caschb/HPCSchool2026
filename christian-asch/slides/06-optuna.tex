@@ -1,0 +1,391 @@
+% Build with latexmk -lualatex 06-optuna.tex
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme[progressbar=frametitle]{moloch}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\definecolor{cBlue}{HTML}{2E6FBB}
+\definecolor{cOrange}{HTML}{E8743B}
+\definecolor{cPurple}{HTML}{7A5AA6}
+\definecolor{cGreen}{HTML}{3A8F5C}
+\tikzset{
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=6pt},
+  arr/.style={-{Stealth[length=2mm]}, thick},
+}
+\newcommand{\pregunta}[1]{\par\bigskip{\centering\small\color{cOrange!80!black}\textbf{#1}\par}}
+
+\title{Optimización de hiperparámetros con Optuna}
+\subtitle{Buscar bien, y no engañarse al medir}
+\author{Christian Asch}
+\institute{Modern scientific HPC and AI with Python \textbullet{} Kabré, CeNAT}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{frame}{De la sesión de PyTorch a esta}
+Ayer entrenamos un clasificador de MNIST: una red 784-\texttt{hidden}-10 con Adam, y
+miramos la exactitud en las imágenes de prueba después de cada época.
+
+\medskip
+Pero, ¿quién eligió \texttt{hidden}~=~128, \texttt{lr}~=~0.001, lotes de 128 y tres épocas?
+
+\begin{description}
+  \item[Buscar] ¿Cómo encontrar buenos valores sin probarlos todos?
+  \item[Ahorrar] ¿Cómo dejar de gastar tiempo en ensayos que van mal?
+  \item[Medir] ¿Cuánto vale de verdad el mejor modelo que encontramos?
+\end{description}
+\pregunta{Si elegimos mirando la exactitud de prueba, ¿sigue siendo una prueba?}
+\end{frame}
+
+\begin{frame}{Parámetros e hiperparámetros}
+\begin{columns}[T,onlytextwidth]
+\column{.48\textwidth}
+\textbf{Parámetros}
+\begin{itemize}
+  \item Los pesos y sesgos de la red.
+  \item Los aprende el descenso de gradiente.
+  \item Cientos de miles de números.
+\end{itemize}
+\column{.48\textwidth}
+\textbf{Hiperparámetros}
+\begin{itemize}
+  \item Neuronas ocultas, tasa de aprendizaje, tamaño del lote,
+        \texttt{weight\_decay}, optimizador, épocas.
+  \item Los fija usted antes de entrenar.
+  \item Para evaluar uno hay que entrenar un modelo completo.
+\end{itemize}
+\end{columns}
+
+\bigskip
+Ajustar hiperparámetros es optimizar una función cara, con ruido y sin
+gradiente: entrenar con unos valores, medir, comparar.
+\end{frame}
+
+\begin{frame}[fragile]{El espacio de búsqueda}
+\begin{columns}[c,onlytextwidth]
+\column{.52\textwidth}
+\footnotesize
+\begin{verbatim}
+def suggest(trial):
+    opt = trial.suggest_categorical(
+        "optimizer", ["adam", "sgd"])
+    hidden = trial.suggest_int(
+        "hidden", 16, 512, log=True)
+    if opt == "adam":
+        lr = trial.suggest_float(
+            "lr", 1e-4, 1e-1, log=True)
+    else:
+        lr = trial.suggest_float(
+            "lr", 1e-3, 1.0, log=True)
+        momentum = trial.suggest_float(
+            "momentum", 0.0, 0.99)
+\end{verbatim}
+\column{.44\textwidth}
+\begin{itemize}
+  \item Un intervalo y una escala por hiperparámetro.
+  \item Escala logarítmica cuando importa el orden de magnitud:
+        de $10^{-4}$ a $10^{-3}$ cuenta tanto como de $10^{-2}$ a $10^{-1}$.
+  \item En Optuna el espacio es código (\emph{define-by-run}):
+        puede tener condiciones, como el momento solo con SGD.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Rejilla o azar, con el mismo presupuesto}
+\centering
+\begin{tikzpicture}[x=3.2cm,y=3.2cm]
+  \foreach \ox/\name in {0/Rejilla, 1.45/Azar} {
+    \begin{scope}[shift={(\ox,0)}]
+      \draw[gray] (0,0) rectangle (1,1);
+      \node[above] at (.5,1.22) {\textbf{\name}};
+      \draw[cBlue, thick, domain=0:1, samples=60]
+        plot (\x, {1.05 + .15*exp(-((\x-.62)^2)/.006)});
+      \node[below, font=\scriptsize] at (.5,-.08) {importante (\texttt{lr})};
+      \node[rotate=90, above, font=\scriptsize] at (-.03,.5) {poco importante};
+    \end{scope}
+  }
+  \foreach \i in {0,1,2} \foreach \j in {0,1,2} {
+    \fill[cOrange] (.17+.33*\i, .17+.33*\j) circle (1.6pt);
+    \draw[cOrange!60, densely dotted] (.17+.33*\i, .17+.33*\j) -- (.17+.33*\i, 0);
+  }
+  \foreach \x/\y in {.08/.55, .21/.12, .33/.81, .44/.37, .57/.93, .64/.22, .73/.61, .86/.07, .95/.44} {
+    \fill[cOrange] (1.45+\x, \y) circle (1.6pt);
+    \draw[cOrange!60, densely dotted] (1.45+\x, \y) -- (1.45+\x, 0);
+  }
+\end{tikzpicture}
+
+\small Nueve ensayos cada uno. La rejilla prueba 3 valores del hiperparámetro
+que importa; el azar, 9. (Bergstra y Bengio, 2012)
+\pregunta{Con cuatro hiperparámetros y 32 ensayos, ¿cuántos valores de \texttt{lr} prueba una rejilla?}
+\end{frame}
+
+\begin{frame}{TPE: proponer donde están los buenos ensayos}
+\begin{columns}[c,onlytextwidth]
+\column{.5\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=7.2cm, height=4.6cm,
+  xlabel={\texttt{lr} (escala log)}, ylabel={densidad},
+  xmin=-4, xmax=-1, ymin=0, ytick=\empty,
+  xtick={-4,-3,-2,-1}, xticklabels={$10^{-4}$,$10^{-3}$,$10^{-2}$,$10^{-1}$},
+  legend style={draw=none, font=\scriptsize, at={(0.02,0.98)}, anchor=north west},
+  every axis plot/.append style={thick, samples=80, domain=-4:-1},
+]
+  \addplot[cGreen] {exp(-((x+2.4)^2)/0.08) + 0.5*exp(-((x+2.0)^2)/0.05)};
+  \addlegendentry{$\ell(x)$: los mejores}
+  \addplot[cPurple] {0.45*exp(-((x+3.4)^2)/0.3) + 0.35*exp(-((x+1.3)^2)/0.2) + 0.15};
+  \addlegendentry{$g(x)$: los demás}
+  \draw[cOrange, dashed, thick] (axis cs:-2.3,0) -- (axis cs:-2.3,1.3);
+\end{axis}
+\end{tikzpicture}
+\column{.46\textwidth}
+\begin{enumerate}
+  \item Los primeros ensayos (10) son al azar.
+  \item Separa los ensayos en los mejores y los demás.
+  \item Estima con qué frecuencia aparece cada valor en cada grupo.
+  \item Propone valores donde $\ell(x)/g(x)$ es grande: parecidos a los
+        buenos y distintos de los malos.
+\end{enumerate}
+Es el muestreador por defecto de Optuna.
+\end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Optuna: estudio, ensayo, función objetivo}
+\begin{verbatim}
+import optuna
+
+def objective(trial):
+    params = suggest(trial)                   # el espacio de búsqueda
+    result = train_and_score(**params)        # entrenar un modelo
+    return result["accuracy"]["validation"]   # lo que se maximiza
+
+study = optuna.create_study(direction="maximize",
+                            sampler=optuna.samplers.TPESampler(seed=0))
+study.optimize(objective, n_trials=40)
+print(study.best_params, study.best_value)
+\end{verbatim}
+\begin{itemize}
+  \item El \textbf{estudio} guarda todos los ensayos; el \textbf{muestreador} decide qué proponer.
+  \item La función objetivo devuelve la exactitud en \textbf{validación}, nunca en prueba.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Poda: detener temprano los ensayos que van mal}
+\begin{columns}[c,onlytextwidth]
+\column{.5\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=7.2cm, height=4.8cm,
+  xlabel={época}, ylabel={exactitud en validación},
+  xmin=1, xmax=5, ymin=0.80, ymax=0.97, xtick={1,...,5},
+  every axis plot/.append style={thick},
+]
+  \addplot[cBlue] coordinates {(1,0.91) (2,0.935) (3,0.945) (4,0.95) (5,0.955)};
+  \addplot[cBlue] coordinates {(1,0.90) (2,0.93) (3,0.94) (4,0.947) (5,0.95)};
+  \addplot[cBlue] coordinates {(1,0.88) (2,0.915) (3,0.93) (4,0.94) (5,0.946)};
+  \addplot[gray!60] coordinates {(1,0.85) (2,0.87)};
+  \addplot[gray!60] coordinates {(1,0.83) (2,0.86)};
+  \addplot[gray, dashed] coordinates {(1,0.89) (2,0.92) (3,0.935) (4,0.945) (5,0.95)};
+  \node[font=\scriptsize, gray] at (axis cs:2.5,0.85) {podados};
+  \node[font=\scriptsize, gray, anchor=west] at (axis cs:3,0.925) {mediana};
+\end{axis}
+\end{tikzpicture}
+\column{.46\textwidth}
+\begin{itemize}
+  \item Después de cada época: \texttt{trial.report(acc, epoch)}.
+  \item Si \texttt{trial.should\_prune()}: \texttt{raise optuna.TrialPruned()}.
+  \item \texttt{MedianPruner}: poda si el ensayo va por debajo de la mediana de
+        los anteriores en la misma época.
+  \item El tiempo ahorrado se gasta en más ensayos.
+\end{itemize}
+\pregunta{¿Qué ensayos buenos podría podar por error?}
+\end{columns}
+\end{frame}
+
+\section{El peligro: elegir con los datos con que se mide}
+
+\begin{frame}{El máximo de mediciones con ruido es optimista}
+\[
+  \underbrace{\text{exactitud medida}}_{\text{lo que vemos}}
+  = \underbrace{\text{exactitud real}}_{\text{lo que queremos}}
+  + \underbrace{\text{ruido}}_{\substack{\text{qué imágenes tocaron,}\\\text{qué semilla}}}
+\]
+\begin{itemize}
+  \item Elegir el mejor de $n$ ensayos es tomar un \textbf{máximo}.
+  \item El ganador ganó, en parte, porque su ruido cayó a su favor en
+        \emph{esas} imágenes. En imágenes nuevas esa suerte no se repite.
+  \item Más ensayos, más oportunidades de suerte; menos imágenes, más ruido.
+\end{itemize}
+\pregunta{Si elige con el conjunto de prueba, ¿con qué datos se da cuenta?}
+\end{frame}
+
+\begin{frame}{Medido: 64 ensayos al azar sobre el clasificador}
+\begin{columns}[c,onlytextwidth]
+\column{.56\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=8cm, height=4.6cm,
+  xmode=log, log basis x=2,
+  xtick={1,2,4,8,16,32,64}, xticklabels={1,2,4,8,16,32,64},
+  xlabel={ensayos comparados}, ylabel={exactitud del elegido (\%)},
+  ymin=88, ymax=96,
+  legend style={draw=none, font=\scriptsize, at={(0.5,-0.32)}, anchor=north, legend cell align=left},
+  every axis plot/.append style={thick, mark size=1.6pt},
+]
+  \addplot[cOrange, mark=*] coordinates {(1,88.16) (2,91.30) (4,92.79) (8,93.70) (16,94.41) (32,95.02) (64,95.53)};
+  \addlegendentry{reportada (200 imágenes de selección)}
+  \addplot[cBlue, mark=square*] coordinates {(1,88.21) (2,91.21) (4,92.37) (8,93.02) (16,93.57) (32,94.05) (64,94.36)};
+  \addlegendentry{el mismo modelo en datos nuevos}
+  \addplot[cOrange, dashed, mark=none] coordinates {(1,88.21) (2,91.30) (4,92.64) (8,93.39) (16,94.07) (32,94.63) (64,95.01)};
+  \addlegendentry{reportada (2000 imágenes)}
+\end{axis}
+\end{tikzpicture}
+\column{.4\textwidth}
+\begin{itemize}
+  \item Se elige el mejor ensayo con $m$ imágenes y se mide en las demás.
+        Promedio de 1000 sorteos.
+  \item Con $m = 200$: más de un punto de optimismo con 64 ensayos, del
+        tamaño de las diferencias por las que se elige.
+  \item Con $m = 2000$: unas décimas.
+\end{itemize}
+Lo reproduce la sección 3 del cuaderno.
+\end{columns}
+\end{frame}
+
+\begin{frame}{Tres conjuntos, tres trabajos}
+\centering
+\begin{tikzpicture}[x=1.9mm]
+  \draw[fill=cBlue!20] (0,0) rectangle (44,1) node[midway, align=center] {\texttt{train}\\50\,000};
+  \draw[fill=cGreen!25] (44,0) rectangle (58,1) node[midway, align=center] {\texttt{validation}\\10\,000};
+  \draw[fill=cOrange!30] (60,0) rectangle (72,1) node[midway, align=center] {\texttt{test}\\10\,000};
+  \node[below, align=center, font=\small] at (22,-.15) {ajustar los pesos\\en cada ensayo};
+  \node[below, align=center, font=\small] at (51,-.15) {comparar\\y elegir};
+  \node[below, align=center, font=\small] at (66,-.15) {reportar\\\textbf{una vez}};
+\end{tikzpicture}
+
+\bigskip
+\begin{itemize}
+  \item MNIST trae entrenamiento y prueba; la validación se separa del entrenamiento.
+  \item El mejor puntaje de validación también es optimista: no es el que se reporta.
+  \item La prueba se mide con los hiperparámetros ya fijos. Si después de verla
+        cambia algo y mide otra vez, la prueba se volvió validación.
+  \item Elegir la época de parada, el preprocesamiento o la arquitectura también es elegir.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Validación cruzada, cuando hay pocos datos}
+\begin{columns}[c,onlytextwidth]
+\column{.48\textwidth}
+\centering
+\begin{tikzpicture}[x=9mm,y=5mm]
+  \foreach \r in {0,...,4} {
+    \foreach \c in {0,...,4} {
+      \pgfmathsetmacro{\isval}{\r==\c ? 1 : 0}
+      \ifdim\isval pt=1pt
+        \draw[fill=cGreen!35] (\c,-\r) rectangle ++(1,.8);
+      \else
+        \draw[fill=cBlue!20] (\c,-\r) rectangle ++(1,.8);
+      \fi
+    }
+    \node[left, font=\scriptsize] at (0,-\r+.4) {pliegue \pgfmathparse{int(\r+1)}\pgfmathresult};
+  }
+  \draw[fill=cOrange!30] (5.4,-4) rectangle (6.4,.8);
+  \node[rotate=90, font=\scriptsize] at (5.9,-1.6) {\texttt{test}, aparte};
+\end{tikzpicture}
+\column{.48\textwidth}
+\begin{itemize}
+  \item Divida los datos de entrenamiento en $k$ partes.
+  \item Entrene $k$ veces, validando cada vez con otra parte; compare el promedio.
+  \item Usa todos los datos para validar y reduce el ruido de la comparación.
+  \item Cuesta $k$ veces más por ensayo.
+  \item El conjunto de prueba sigue aparte.
+\end{itemize}
+\end{columns}
+\pregunta{Con 500 ejemplos en total, ¿qué preferiría: 100 de validación o 5 pliegues?}
+\end{frame}
+
+\begin{frame}{Reglas prácticas}
+\begin{enumerate}
+  \item Separe el conjunto de prueba \textbf{antes} de empezar, y no lo mire.
+  \item Elija con validación (o validación cruzada), nunca con prueba.
+  \item Cuente todos los ensayos, también los que no reporta: cada vistazo
+        a un número con el que decide es un ensayo más.
+  \item Diferencias del tamaño del ruido no deciden nada: varias semillas,
+        o más datos de validación.
+  \item Reporte la exactitud en prueba, medida una vez, junto con el espacio
+        de búsqueda y el número de ensayos.
+\end{enumerate}
+\end{frame}
+
+\begin{frame}[fragile]{Ensayos en paralelo: un estudio compartido}
+\begin{columns}[c,onlytextwidth]
+\column{.42\textwidth}
+\centering
+\begin{tikzpicture}[node distance=4mm]
+  \node[box,fill=cBlue!15] (w1) {proceso 1};
+  \node[box,fill=cBlue!15,below=of w1] (w2) {proceso 2};
+  \node[box,fill=cBlue!15,below=of w2] (w3) {tarea $k$ del arreglo};
+  \node[cylinder, shape border rotate=90, aspect=.25, draw, fill=cOrange!20,
+        minimum height=18mm, minimum width=18mm, align=center, right=14mm of w2] (j)
+        {bitácora\\del estudio};
+  \foreach \w in {w1,w2,w3} \draw[arr, {Stealth[length=2mm]}-{Stealth[length=2mm]}] (\w.east) -- (j.west);
+\end{tikzpicture}
+\column{.56\textwidth}
+\footnotesize
+\begin{verbatim}
+#SBATCH --array=0-15
+#SBATCH --cpus-per-task=1
+python3 -m course_hpc.optuna_worker \
+    ~/optuna/mnist.log mnist \
+    results/tuning_from_notebook.py \
+    --trials 10
+\end{verbatim}
+\begin{itemize}
+  \item Sin planificador: cada proceso carga el estudio y pide su siguiente ensayo.
+  \item \texttt{JournalFileBackend} en un sistema de archivos compartido;
+        con cientos de procesos, una base de datos.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Manos a la obra: \texttt{06-optuna}}
+\begin{columns}[T,onlytextwidth]
+\column{.48\textwidth}
+\begin{enumerate}
+  \item Tres conjuntos y el ruido de una medición.
+  \item Rejilla, azar y TPE con 32 ensayos.
+  \item El sesgo de elegir, medido.
+\end{enumerate}
+\column{.48\textwidth}
+\begin{enumerate}\setcounter{enumi}{3}
+  \item Ejercicio: espacio condicional, objetivo con poda,
+        medición final, en una celda del cuaderno.
+  \item Una sola medición en prueba.
+  \item Procesos que comparten un estudio.
+\end{enumerate}
+\end{columns}
+
+\bigskip
+\centering
+Colab: \texttt{colab/06-optuna.ipynb}, entorno por defecto (CPU).\\
+La celda siguiente al ejercicio lo verifica.
+\end{frame}
+
+\begin{frame}{Para leer más}
+\begin{itemize}
+  \item \href{https://optuna.readthedocs.io/en/stable/tutorial/index.html}{Tutorial de Optuna}
+        y \href{https://optuna.readthedocs.io/en/stable/tutorial/10_key_features/004_distributed.html}{optimización distribuida}
+  \item T. Akiba et al., \emph{Optuna: A Next-generation Hyperparameter Optimization Framework}, KDD 2019
+  \item J. Bergstra, Y. Bengio, \emph{Random Search for Hyper-Parameter Optimization}, JMLR 13, 2012
+  \item J. Bergstra et al., \emph{Algorithms for Hyper-Parameter Optimization} (TPE), NeurIPS 2011
+  \item G. Cawley, N. Talbot, \emph{On Over-fitting in Model Selection and Subsequent
+        Selection Bias in Performance Evaluation}, JMLR 11, 2010
+\end{itemize}
+\end{frame}
+\end{document}
