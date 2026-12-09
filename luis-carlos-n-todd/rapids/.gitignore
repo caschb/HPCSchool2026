@@ -1,5 +1,4 @@
 # Versión resuelta: se publica después de la sesión.
-soluciones/
 # Registros de sbatch
 kabre/rapids-setup-*.log
 # Dataset de la parte 2 (lo descarga o copia el cuaderno)
