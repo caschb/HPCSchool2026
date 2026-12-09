@@ -17,7 +17,7 @@ Agenda y preparación:
 |---|---|
 | Lecciones (cuaderno, ejercicios, verificaciones) | `units/<unidad>/`, una carpeta por lección |
 | Las mismas lecciones para Google Colab | `colab/<unidad>.ipynb` |
-| Código compartido (paso de calor, utilidades de medición, datos sintéticos, el clasificador de MNIST de la sesión 3) | `src/course_hpc/` |
+| Código compartido (paso de calor, utilidades de medición, datos sintéticos, el clasificador de CIFAR-10 de la sesión 3) | `src/course_hpc/` |
 | Diapositivas de las sesiones 1 y 2 | `slides/02-cpu.pdf`, `slides/03-gpu.pdf` |
 | Introducción a JAX, después del cuaderno de CuPy | [PDF](slides/04-jax.pdf), [fuente Beamer](slides/04-jax.tex) |
 | Diapositivas de la sesión 3, optimización de hiperparámetros | [PDF](slides/06-optuna.pdf), [fuente Beamer](slides/06-optuna.tex) |
@@ -88,8 +88,9 @@ Necesita una cuenta de Google y nada más.
 1. Abra <https://colab.research.google.com>, *Archivo > Subir cuaderno* (*File > Upload notebook*), y
    elija el archivo de la lección en la carpeta `colab/` de este directorio
    (`colab/01-cpu-numba.ipynb`, ...).
-2. Solo para la sesión 2: *Entorno de ejecución > Cambiar tipo de entorno de
-   ejecución > GPU T4* (*Runtime > Change runtime type > T4 GPU*).
+2. Para las sesiones 2 y 3: *Entorno de ejecución > Cambiar tipo de entorno de
+   ejecución > GPU T4* (*Runtime > Change runtime type > T4 GPU*). El
+   cuaderno de la sesión 3 lo pide al abrirse.
 3. Ejecute la primera celda de código. Clona el repositorio de la escuela en
    la máquina de Colab e instala los paquetes que faltan (cerca de un
    minuto); luego la lección corre como en Kabré.
@@ -99,7 +100,7 @@ Necesita una cuenta de Google y nada más.
 
 Diferencias con Kabré: una máquina gratuita de Colab tiene 2 CPU, así que
 las tablas de hilos llegan solo a 2 hilos, y los ensayos en paralelo de la
-sesión 3 aceleran poco (las 2 CPU son un solo núcleo físico); la máquina y sus ediciones
+sesión 3 comparten una sola GPU; la máquina y sus ediciones
 desaparecen cuando el entorno se recicla, así que descargue lo que quiera
 conservar.
 
@@ -144,7 +145,9 @@ terminal en este directorio:
 
 Diferencias con Kabré: las tablas de hilos llegan hasta los núcleos de su
 máquina; los ensayos en paralelo de la sesión 3 son procesos locales en
-lugar de trabajos de Slurm; los tiempos de GPU dependen de su tarjeta.
+lugar de trabajos de Slurm; los tiempos de GPU dependen de su tarjeta. La
+sesión 3 instala PyTorch para CPU, con el que su lección corre en una versión
+reducida (menos ensayos, más pequeños); para la versión completa use Colab.
 
 El `README.md` de cada unidad lista sus secciones y ejercicios. Las
 soluciones se agregan a la carpeta `solutions/` de cada unidad después de su

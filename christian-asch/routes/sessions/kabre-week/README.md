@@ -9,7 +9,7 @@ cuaderno con un ejercicio con verificación.
 |---|---|---|
 | 1. Computación intranodo, teoría y Numba | lunes 11:00-13:00 | un paso de calor compilado y paralelo, y un barrido de hilos que muestra dónde deja de escalar |
 | 2. Computación acelerada, teoría y JAX | martes 08:30-10:30 | un solucionador compilado con jit con una comparación CPU/GPU validada, y un parámetro ajustado por diferenciación automática |
-| 3. Optimización de hiperparámetros con Optuna | miércoles 11:00-13:00 | un estudio de Optuna sobre un clasificador de PyTorch, elegido con validación y medido una vez en prueba, y una medición de cuánto engaña elegir con los datos de prueba |
+| 3. Optimización de hiperparámetros con Optuna | miércoles 11:00-13:00 | un estudio de Optuna sobre una red convolucional de PyTorch para CIFAR-10, en la GPU, elegido con validación y medido una vez en prueba, y una medición de cuánto engaña elegir con los datos de prueba |
 | 4. Visualización científica (Seaborn, HoloViews) | jueves 11:00-13:00 | una figura estadística cuya banda está nombrada, y una vista interactiva exportada con su procedencia |
 
 ## Público y requisitos previos
@@ -47,19 +47,25 @@ Al terminar el cuaderno de CuPy, presente [Simulación científica con JAX](../.
 | Hora | Min | Actividad | Material |
 |---|---:|---|---|
 | 11:00-11:20 | 20 | Teoría (diapositivas): hiperparámetros, rejilla, azar y TPE, poda, y por qué no se ajusta contra el conjunto de prueba | [`slides/06-optuna.pdf`](../../../slides/06-optuna.pdf) |
-| 11:20-13:00 | 100 | Optuna sobre el clasificador de MNIST de la sesión de PyTorch | [`06-optuna`](../../../units/06-optuna/README.md): Hiperparámetros, y tres conjuntos de datos; Un estudio de Optuna: rejilla, azar y TPE; El peligro: elegir con los mismos datos con que se mide; Poda de ensayos malos, y el ejercicio; Una sola medición en el conjunto de prueba; Ensayos en paralelo con un almacenamiento compartido |
+| 11:20-13:00 | 100 | Optuna sobre una red convolucional para CIFAR-10, en la GPU | [`06-optuna`](../../../units/06-optuna/README.md): Hiperparámetros, y tres conjuntos de datos; Un estudio de Optuna: rejilla, azar y TPE; El peligro: elegir con los mismos datos con que se mide; Poda de ensayos malos, y el ejercicio; Una sola medición en el conjunto de prueba; Ensayos en paralelo con un almacenamiento compartido |
 
 **La sesión 3 se trabaja en Google Colab**: `colab/06-optuna.ipynb`, subido a
-Colab con el entorno de ejecución por defecto (CPU; no hace falta GPU). Colab
-ya trae PyTorch, y la primera celda instala Optuna. Cada ensayo entrena en
-un núcleo durante menos de un segundo a pocos segundos; todas las celdas del
-cuaderno juntas tardan unos minutos en una máquina gratuita de Colab.
+Colab con una **GPU T4** (el cuaderno la pide al abrirse; si no, *Entorno de
+ejecución > Cambiar tipo de entorno de ejecución > GPU T4*). Colab ya trae
+PyTorch, y la primera celda instala Optuna; la lección descarga CIFAR-10
+(163 MB) la primera vez. Cada ensayo entrena unos segundos en la GPU; los
+estudios del cuaderno suman unos 10 minutos de cómputo en una T4, repartidos
+entre las secciones. Sin GPU, la lección corre en la CPU con menos ensayos y
+más pequeños.
 
 La lección también funciona en Kabré: actualice el repositorio
 (`cd ~/HPCSchool2026 && git pull`) y vuelva a ejecutar
 `christian-asch/00-setup-kabre.ipynb`, que instala Optuna y PyTorch para CPU
-(cerca de 1 GB en el directorio personal). La sección 6 muestra cómo repartir
-los ensayos de un estudio en un arreglo de trabajos de Slurm.
+(cerca de 1 GB en el directorio personal): en una sesión de `kura` la lección
+corre en su versión reducida, en la CPU. La sección 6 muestra cómo repartir
+los ensayos de un estudio en un arreglo de trabajos de Slurm con una GPU por
+tarea; eso necesita un PyTorch con CUDA, que el script de preparación no
+instala.
 
 **Sesión 4 - jueves: Visualización científica (Seaborn, HoloViews)** (11:00-13:00)
 
@@ -111,7 +117,7 @@ los mismos archivos.
 |---|---|---|---|
 | 1 | 8 CPU por participante en `kura` | Funciona, con 2 CPU: las tablas de hilos llegan solo a 2 hilos. Muestre las salidas con 8 núcleos guardadas en los cuadernos de Kabré y los registros de referencia de un nodo exclusivo que trae `02-cpu-threads`. | Funciona; las tablas de hilos llegan hasta los núcleos de la máquina. |
 | 2 | GPU: 7 nodos L40S y 4 V100, compartidas por todas las personas cuyo trabajo cae en un nodo | Funciona en el entorno gratuito con T4; float64 es lento en una T4, como en la L40S. Un reparto razonable: participantes en parejas en Kabré y el resto en Colab. | Con una GPU NVIDIA en Linux (`--extra gpu`), todo funciona. Sin ella, `04-jax-basics` y `05-jax-autodiff` corren en la CPU y `03-gpu-concepts` no corre. |
-| 3 | poco: una sesión de Jupyter de 4 núcleos por participante (2 bastan) | Funciona (es la plataforma principal de esta sesión). La sección 6 corre 2 procesos en lo que es un solo núcleo físico, así que acelera poco. | Funciona; la sección 6 usa hasta 4 procesos. |
+| 3 | poco: una sesión de Jupyter de 4 núcleos por participante (2 bastan); la lección corre ahí en la CPU, reducida | Funciona con una GPU T4 (es la plataforma principal de esta sesión). La sección 6 corre 2 procesos que comparten esa GPU. | Funciona; la sección 6 usa hasta 4 procesos. |
 | 4 | poco (1-2 CPU por participante) | Funciona. | Funciona. |
 
 ## Hardware y condiciones de la entrega

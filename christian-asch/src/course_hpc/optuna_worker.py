@@ -14,6 +14,7 @@ writes from the learner's notebook cell.
 from __future__ import annotations
 
 import argparse
+import os
 
 import optuna
 from optuna.storages import JournalStorage
@@ -32,7 +33,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("study")
     parser.add_argument("objective_file")
     parser.add_argument("--trials", type=int, required=True)
-    parser.add_argument("--epochs", type=int, default=3)
+    parser.add_argument("--epochs", type=int, default=4)
     parser.add_argument("--train-size", type=int, default=10_000)
     args = parser.parse_args(argv)
 
@@ -46,7 +47,13 @@ def main(argv: list[str] | None = None) -> None:
         sampler=optuna.samplers.TPESampler(constant_liar=True),
     )
     options = {"epochs": args.epochs, "train_size": args.train_size}
-    study.optimize(lambda trial: module.objective(trial, **options), n_trials=args.trials)
+
+    def objective(trial: optuna.Trial) -> float:
+        # Which process ran each trial, for a timeline of the workers.
+        trial.set_user_attr("worker", os.getpid())
+        return module.objective(trial, **options)
+
+    study.optimize(objective, n_trials=args.trials)
 
 
 if __name__ == "__main__":

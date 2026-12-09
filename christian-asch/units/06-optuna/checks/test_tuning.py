@@ -29,5 +29,5 @@ def test_objective_stops_when_the_pruner_says_so(tuning):
     hpo_checks.check_pruning(tuning.objective)
 
 
-def test_final_score_is_the_best_trial_on_the_test_set(tuning):
-    hpo_checks.check_final_score(tuning.objective, tuning.final_test_score)
+def test_final_result_is_the_best_trial_on_the_test_set(tuning):
+    hpo_checks.check_final_result(tuning.objective, tuning.final_test_result)

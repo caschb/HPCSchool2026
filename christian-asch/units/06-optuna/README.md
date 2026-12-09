@@ -1,12 +1,12 @@
 # Optimización de hiperparámetros con Optuna, sin engañarse
 
-Buscar los hiperparámetros del clasificador de MNIST de la sesión de PyTorch con Optuna (rejilla, azar y TPE, con poda de ensayos malos), medir por qué la exactitud del mejor ensayo es optimista cuando se elige con los mismos datos con que se mide, separar entrenamiento, validación y prueba, medir en prueba una sola vez, y correr ensayos en paralelo con un almacenamiento compartido. Todo corre en la CPU: cada ensayo entrena en un núcleo.
+Buscar con Optuna los hiperparámetros de una red convolucional pequeña para CIFAR-10, entrenada en la GPU (rejilla, azar y TPE, con poda de ensayos malos), medir por qué la exactitud del mejor ensayo es optimista cuando se elige con los mismos datos con que se mide, separar entrenamiento, validación y prueba, medir en prueba una sola vez, y correr ensayos en paralelo con un almacenamiento compartido. Las imágenes, su normalización y su aumento viven en la GPU, y cada ensayo dura unos segundos en una T4.
 
 | | |
 |---|---|
 | Tiempo | 120 min, con 20 min de diapositivas (`slides/06-optuna.pdf`) |
-| Hardware | Una CPU. En Colab, el entorno por defecto; en Kabré, una sesión de Jupyter en kura con 2 a 4 núcleos |
-| Software | Optuna y PyTorch para CPU: en Colab la primera celda instala Optuna (PyTorch ya está); en Kabré los instala `jobs/kabre/setup-ondemand.sh`; en su máquina, `uv sync --extra sessions --extra local` |
+| Hardware | Una GPU NVIDIA: en Colab, el entorno con GPU T4 (el cuaderno lo pide). Sin GPU la lección corre en la CPU, con menos ensayos y más pequeños (así corre en Kabré con el PyTorch para CPU que instala el script de preparación) |
+| Software | Optuna y PyTorch: en Colab la primera celda instala Optuna (PyTorch con CUDA ya está); en Kabré los instala `jobs/kabre/setup-ondemand.sh` (PyTorch para CPU); en su máquina, `uv sync --extra sessions --extra local` (PyTorch para CPU) |
 | Producto final | Un estudio de Optuna con un espacio condicional y poda, elegido con validación y medido una vez en prueba, y una medición del sesgo de elegir con los datos de prueba |
 
 ## Resultados de aprendizaje
@@ -22,17 +22,17 @@ Buscar los hiperparámetros del clasificador de MNIST de la sesión de PyTorch c
 
 - Funciones de Python
 - Qué es entrenar una red y medir su exactitud (la sesión de PyTorch; nota puente al inicio)
-- Nada de PyTorch: el entrenamiento viene hecho en `course_hpc.mnist`
+- Nada de PyTorch: el entrenamiento viene hecho en `course_hpc.cifar`
 
-No hace falta ningún archivo producido por otra unidad: el código inicial y los datos (MNIST, que la lección descarga) están en esta carpeta y en el paquete del curso.
+No hace falta ningún archivo producido por otra unidad: el código inicial y los datos (CIFAR-10, 163 MB, que la lección descarga) están en esta carpeta y en el paquete del curso.
 
 ## Secciones
 
 | Sección | Min | Nivel | Ancla en `lesson.ipynb` |
 |---|---:|---|---|
-| Hiperparámetros, y tres conjuntos de datos | 10 | básico | `#splits` |
+| Hiperparámetros, y tres conjuntos de datos | 15 | básico | `#splits` |
 | Un estudio de Optuna: rejilla, azar y TPE | 25 | básico | `#samplers` |
-| El peligro: elegir con los mismos datos con que se mide | 25 | básico | `#selection-bias` |
+| El peligro: elegir con los mismos datos con que se mide | 20 | básico | `#selection-bias` |
 | Poda de ensayos malos, y el ejercicio | 25 | básico | `#pruning` |
 | Una sola medición en el conjunto de prueba | 5 | básico | `#final-test` |
 | Ensayos en paralelo con un almacenamiento compartido | 10 | intermedio | `#parallel` |

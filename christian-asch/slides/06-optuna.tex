@@ -26,11 +26,12 @@
 \maketitle
 
 \begin{frame}{De la sesión de PyTorch a esta}
-Ayer entrenamos un clasificador de MNIST: una red 784-\texttt{hidden}-10 con Adam, y
-miramos la exactitud en las imágenes de prueba después de cada época.
+Ayer entrenamos un clasificador de MNIST, y miramos la exactitud en las
+imágenes de prueba después de cada época. Hoy: \textbf{CIFAR-10} y una red
+convolucional pequeña, en la GPU.
 
 \medskip
-Pero, ¿quién eligió \texttt{hidden}~=~128, \texttt{lr}~=~0.001, lotes de 128 y tres épocas?
+Pero, ¿quién eligió el ancho de la red, la tasa de aprendizaje, el tamaño del lote y las épocas?
 
 \begin{description}
   \item[Buscar] ¿Cómo encontrar buenos valores sin probarlos todos?
@@ -38,6 +39,48 @@ Pero, ¿quién eligió \texttt{hidden}~=~128, \texttt{lr}~=~0.001, lotes de 128 
   \item[Medir] ¿Cuánto vale de verdad el mejor modelo que encontramos?
 \end{description}
 \pregunta{Si elegimos mirando la exactitud de prueba, ¿sigue siendo una prueba?}
+\end{frame}
+
+\begin{frame}{CIFAR-10 y una red convolucional pequeña}
+\begin{columns}[c,onlytextwidth]
+\column{.42\textwidth}
+\begin{itemize}
+  \item 60\,000 fotos en color de $32 \times 32$ píxeles, 10 clases:
+        avión, automóvil, pájaro, gato, venado, perro, rana, caballo, barco, camión.
+  \item Mucho más difícil que MNIST: en unos minutos de entrenamiento,
+        entre 60\,\% y 85\,\% de exactitud.
+\end{itemize}
+\column{.56\textwidth}
+\centering
+\begin{tikzpicture}[node distance=3mm, every node/.style={font=\scriptsize}]
+  \node[box,fill=cBlue!15] (in) {imagen\\$3\times32\times32$};
+  \node[box,fill=cPurple!20,right=of in] (c1) {2 conv.\\$w$ canales};
+  \node[box,fill=cPurple!20,right=of c1] (c2) {2 conv.\\$2w$};
+  \node[box,fill=cPurple!20,right=of c2] (c3) {conv.\\$4w$};
+  \node[box,fill=cOrange!20,below=6mm of c2] (out) {promedio y\\capa lineal: 10 clases};
+  \draw[arr] (in) -- (c1);
+  \draw[arr] (c1) -- node[above]{$\frac12$} (c2);
+  \draw[arr] (c2) -- node[above]{$\frac12$} (c3);
+  \draw[arr] (c3) |- (out);
+\end{tikzpicture}
+
+\medskip
+\small El ancho $w$ es un hiperparámetro: de 16 a 64 canales.
+\end{columns}
+\end{frame}
+
+\begin{frame}{Por qué en la GPU, y cómo alimentarla}
+\begin{itemize}
+  \item Una convolución es mucha aritmética por imagen: la GPU entrena
+        un ensayo en segundos; un núcleo de CPU, en minutos.
+  \item Colab gratuito tiene \textbf{un} núcleo de CPU: no alcanza para
+        preparar lotes y mantener ocupada a la GPU.
+  \item Por eso todo vive en la GPU: las 60\,000 imágenes como \texttt{uint8}
+        (180\,MB), la normalización y el aumento de datos (recortes y reflejos al azar).
+  \item Precisión mixta (\texttt{torch.autocast}): las convoluciones en
+        \texttt{float16}, en los núcleos tensoriales de la T4.
+\end{itemize}
+\pregunta{Muchos ensayos pequeños, una GPU: ¿qué limita cuántos caben a la vez?}
 \end{frame}
 
 \begin{frame}{Parámetros e hiperparámetros}
@@ -52,8 +95,8 @@ Pero, ¿quién eligió \texttt{hidden}~=~128, \texttt{lr}~=~0.001, lotes de 128 
 \column{.48\textwidth}
 \textbf{Hiperparámetros}
 \begin{itemize}
-  \item Neuronas ocultas, tasa de aprendizaje, tamaño del lote,
-        \texttt{weight\_decay}, optimizador, épocas.
+  \item Ancho de la red, tasa de aprendizaje, tamaño del lote,
+        \texttt{weight\_decay}, aumento de datos, optimizador, épocas.
   \item Los fija usted antes de entrenar.
   \item Para evaluar uno hay que entrenar un modelo completo.
 \end{itemize}
@@ -71,10 +114,10 @@ gradiente: entrenar con unos valores, medir, comparar.
 \begin{verbatim}
 def suggest(trial):
     opt = trial.suggest_categorical(
-        "optimizer", ["adam", "sgd"])
-    hidden = trial.suggest_int(
-        "hidden", 16, 512, log=True)
-    if opt == "adam":
+        "optimizer", ["adamw", "sgd"])
+    width = trial.suggest_int(
+        "width", 16, 64, log=True)
+    if opt == "adamw":
         lr = trial.suggest_float(
             "lr", 1e-4, 1e-1, log=True)
     else:
@@ -224,7 +267,7 @@ print(study.best_params, study.best_value)
 \pregunta{Si elige con el conjunto de prueba, ¿con qué datos se da cuenta?}
 \end{frame}
 
-\begin{frame}{Medido: 64 ensayos al azar sobre el clasificador}
+\begin{frame}{Medido: 64 ensayos al azar en CIFAR-10}
 \begin{columns}[c,onlytextwidth]
 \column{.56\textwidth}
 \centering
@@ -234,25 +277,25 @@ print(study.best_params, study.best_value)
   xmode=log, log basis x=2,
   xtick={1,2,4,8,16,32,64}, xticklabels={1,2,4,8,16,32,64},
   xlabel={ensayos comparados}, ylabel={exactitud del elegido (\%)},
-  ymin=88, ymax=96,
+  ymin=58, ymax=68.5,
   legend style={draw=none, font=\scriptsize, at={(0.5,-0.32)}, anchor=north, legend cell align=left},
   every axis plot/.append style={thick, mark size=1.6pt},
 ]
-  \addplot[cOrange, mark=*] coordinates {(1,88.16) (2,91.30) (4,92.79) (8,93.70) (16,94.41) (32,95.02) (64,95.53)};
+  \addplot[cOrange, mark=*] coordinates {(1,58.61) (2,62.39) (4,64.57) (8,65.75) (16,66.61) (32,67.26) (64,67.81)};
   \addlegendentry{reportada (200 imágenes de selección)}
-  \addplot[cBlue, mark=square*] coordinates {(1,88.21) (2,91.21) (4,92.37) (8,93.02) (16,93.57) (32,94.05) (64,94.36)};
+  \addplot[cBlue, mark=square*] coordinates {(1,58.62) (2,62.08) (4,63.76) (8,64.30) (16,64.61) (32,64.77) (64,64.85)};
   \addlegendentry{el mismo modelo en datos nuevos}
-  \addplot[cOrange, dashed, mark=none] coordinates {(1,88.21) (2,91.30) (4,92.64) (8,93.39) (16,94.07) (32,94.63) (64,95.01)};
-  \addlegendentry{reportada (2000 imágenes)}
+  \addplot[cOrange, dashed, mark=none] coordinates {(1,58.61) (2,62.28) (4,64.25) (8,65.12) (16,65.69) (32,66.09) (64,66.41)};
+  \addlegendentry{reportada (1000 imágenes)}
 \end{axis}
 \end{tikzpicture}
 \column{.4\textwidth}
 \begin{itemize}
   \item Se elige el mejor ensayo con $m$ imágenes y se mide en las demás.
         Promedio de 1000 sorteos.
-  \item Con $m = 200$: más de un punto de optimismo con 64 ensayos, del
+  \item Con $m = 200$: 3 puntos de optimismo con 64 ensayos, del
         tamaño de las diferencias por las que se elige.
-  \item Con $m = 2000$: unas décimas.
+  \item Con $m = 1000$: menos de un punto.
 \end{itemize}
 Lo reproduce la sección 3 del cuaderno.
 \end{columns}
@@ -261,8 +304,8 @@ Lo reproduce la sección 3 del cuaderno.
 \begin{frame}{Tres conjuntos, tres trabajos}
 \centering
 \begin{tikzpicture}[x=1.9mm]
-  \draw[fill=cBlue!20] (0,0) rectangle (44,1) node[midway, align=center] {\texttt{train}\\50\,000};
-  \draw[fill=cGreen!25] (44,0) rectangle (58,1) node[midway, align=center] {\texttt{validation}\\10\,000};
+  \draw[fill=cBlue!20] (0,0) rectangle (44,1) node[midway, align=center] {\texttt{train}\\45\,000};
+  \draw[fill=cGreen!25] (44,0) rectangle (58,1) node[midway, align=center] {\texttt{validation}\\5\,000};
   \draw[fill=cOrange!30] (60,0) rectangle (72,1) node[midway, align=center] {\texttt{test}\\10\,000};
   \node[below, align=center, font=\small] at (22,-.15) {ajustar los pesos\\en cada ensayo};
   \node[below, align=center, font=\small] at (51,-.15) {comparar\\y elegir};
@@ -271,7 +314,7 @@ Lo reproduce la sección 3 del cuaderno.
 
 \bigskip
 \begin{itemize}
-  \item MNIST trae entrenamiento y prueba; la validación se separa del entrenamiento.
+  \item CIFAR-10 trae entrenamiento y prueba; la validación se separa del entrenamiento.
   \item El mejor puntaje de validación también es optimista: no es el que se reporta.
   \item La prueba se mide con los hiperparámetros ya fijos. Si después de verla
         cambia algo y mide otra vez, la prueba se volvió validación.
@@ -339,15 +382,17 @@ Lo reproduce la sección 3 del cuaderno.
 \column{.56\textwidth}
 \footnotesize
 \begin{verbatim}
-#SBATCH --array=0-15
-#SBATCH --cpus-per-task=1
+#SBATCH --partition=nukwa-l40s
+#SBATCH --array=0-7
+#SBATCH --gres=gpu:1
 python3 -m course_hpc.optuna_worker \
-    ~/optuna/mnist.log mnist \
+    ~/optuna/cifar.log cifar \
     results/tuning_from_notebook.py \
     --trials 10
 \end{verbatim}
 \begin{itemize}
   \item Sin planificador: cada proceso carga el estudio y pide su siguiente ensayo.
+  \item Una GPU por proceso: en Colab, dos procesos comparten una.
   \item \texttt{JournalFileBackend} en un sistema de archivos compartido;
         con cientos de procesos, una base de datos.
 \end{itemize}
@@ -373,7 +418,7 @@ python3 -m course_hpc.optuna_worker \
 
 \bigskip
 \centering
-Colab: \texttt{colab/06-optuna.ipynb}, entorno por defecto (CPU).\\
+Colab: \texttt{colab/06-optuna.ipynb}, con GPU T4.\\
 La celda siguiente al ejercicio lo verifica.
 \end{frame}
 
