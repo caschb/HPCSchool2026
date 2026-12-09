@@ -36,11 +36,13 @@ No hace falta ningún archivo producido por otra unidad: el código inicial y lo
 | Poda de ensayos malos, y el ejercicio | 25 | básico | `#pruning` |
 | Una sola medición en el conjunto de prueba | 5 | básico | `#final-test` |
 | Ensayos en paralelo con un almacenamiento compartido | 10 | intermedio | `#parallel` |
+| Reto (opcional): la mejor búsqueda con un presupuesto de tiempo | si sobra tiempo | intermedio | `#challenge` |
 
 ## Ejercicios
 
 | Ejercicio | Nivel | Sección | Dónde se escribe | Respuesta de referencia |
 |---|---|---|---|---|
 | Una búsqueda que no se engaña a sí misma | mínimo | `pruning` | una celda de `lesson.ipynb` | `solutions/tuning.py` |
+| La mejor búsqueda con un presupuesto de tiempo | reto, opcional | `challenge` | una celda de `lesson.ipynb` | abierto, sin respuesta de referencia |
 
 El ejercicio se escribe en una celda del cuaderno, y la celda siguiente lo verifica (`course_hpc.hpo_checks.check_tuning`); no hay archivos que editar. Las respuestas de referencia (`solutions/`) se agregan después de la sesión; entonces `uv run pytest units/06-optuna` las verifica con las mismas comprobaciones.
