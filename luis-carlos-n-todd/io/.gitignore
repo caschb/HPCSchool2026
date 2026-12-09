@@ -1,0 +1,22 @@
+.venv/
+salida/
+*.h5
+*.pkl
+*.safetensors
+*.onnx
+*.gguf
+__pycache__/
+notebooks/salida/
+notebooks/SOLUCIONES.md
+.ipynb_checkpoints/
+# LaTeX
+*.aux
+*.log
+*.nav
+*.out
+*.snm
+*.toc
+*.vrb
+*.fls
+*.fdb_latexmk
+*.synctex.gz
