@@ -1,0 +1,12 @@
+# Paquetes del entorno de I/O científico (día 3). Solo CPU: no necesita GPU.
+# Verificado en Kabré el 2026-12-08 con Python 3.12.
+numpy==2.5.*
+h5py==3.16.*
+# Trae ZFP (y Blosc, LZ4, Zstd...) compilado en el wheel; la celda de compresión lo usa.
+hdf5plugin==7.1.*
+safetensors==0.8.*
+onnx==1.23.*
+onnxruntime==1.32.*
+gguf==0.19.*
+matplotlib==3.11.*
+ipykernel==7.4.*
