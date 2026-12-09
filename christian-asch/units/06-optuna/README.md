@@ -43,6 +43,6 @@ No hace falta ningún archivo producido por otra unidad: el código inicial y lo
 | Ejercicio | Nivel | Sección | Dónde se escribe | Respuesta de referencia |
 |---|---|---|---|---|
 | Una búsqueda que no se engaña a sí misma | mínimo | `pruning` | una celda de `lesson.ipynb` | `solutions/tuning.py` |
-| La mejor búsqueda con un presupuesto de tiempo | reto, opcional | `challenge` | una celda de `lesson.ipynb` | abierto, sin respuesta de referencia |
+| La mejor búsqueda con un presupuesto de tiempo | reto, opcional | `challenge` | una celda de `lesson.ipynb` | `solutions/challenge.py` (una de muchas posibles) |
 
 El ejercicio se escribe en una celda del cuaderno, y la celda siguiente lo verifica (`course_hpc.hpo_checks.check_tuning`); no hay archivos que editar. Las respuestas de referencia (`solutions/`) se agregan después de la sesión; entonces `uv run pytest units/06-optuna` las verifica con las mismas comprobaciones.
