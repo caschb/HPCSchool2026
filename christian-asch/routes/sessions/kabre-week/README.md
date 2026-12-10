@@ -10,7 +10,7 @@ cuaderno con un ejercicio con verificación.
 | 1. Computación intranodo, teoría y Numba | lunes 11:00-13:00 | un paso de calor compilado y paralelo, y un barrido de hilos que muestra dónde deja de escalar |
 | 2. Computación acelerada, teoría y JAX | martes 08:30-10:30 | un solucionador compilado con jit con una comparación CPU/GPU validada, y un parámetro ajustado por diferenciación automática |
 | 3. Optimización de hiperparámetros con Optuna | miércoles 11:00-13:00 | un estudio de Optuna sobre una red convolucional de PyTorch para CIFAR-10, en la GPU, elegido con validación y medido una vez en prueba, y una medición de cuánto engaña elegir con los datos de prueba |
-| 4. Visualización científica (Seaborn, HoloViews) | jueves 11:00-13:00 | una figura estadística cuya banda está nombrada, y una vista interactiva exportada con su procedencia |
+| 4. Visualización: contar una historia con datos | jueves 11:00-13:00 | una Gran Idea escrita en una oración, y una figura explicativa hecha a partir de ella: limpia, con un solo foco y con un título que dice el mensaje |
 
 ## Público y requisitos previos
 
@@ -67,12 +67,29 @@ los ensayos de un estudio en un arreglo de trabajos de Slurm con una GPU por
 tarea; eso necesita un PyTorch con CUDA, que el script de preparación no
 instala.
 
-**Sesión 4 - jueves: Visualización científica (Seaborn, HoloViews)** (11:00-13:00)
+**Sesión 4 - jueves: Visualización: contar una historia con datos** (11:00-13:00)
 
 | Hora | Min | Actividad | Material |
 |---|---:|---|---|
-| 11:00-11:30 | 30 | Gráficos estadísticos con Seaborn | [`07-seaborn`](../../../units/07-seaborn/README.md): Tablas en formato largo y distribuciones; Las estimaciones y lo que significan sus bandas; Múltiplos pequeños con ejes compartidos |
-| 11:30-13:00 | 90 | Visualización científica con HoloViz | [`08-holoviz`](../../../units/08-holoviz/README.md): Principios para graficar; Vistas de hvPlot y HoloViews; Datashader: agregar y luego dibujar; Exploración interactiva con Panel; Exportar una figura que alguien pueda reproducir |
+| 11:00-11:15 | 15 | Lea las dos líneas y compruebe la comparación de 2019 y 2024 | [Caso de Costa Rica](../../../units/07-visualization/README.md) |
+| 11:15-11:30 | 15 | Reconstruya el balance de 2024 y escriba su Gran Idea | Cascada |
+| 11:30-11:50 | 20 | Dibuje, rotule y pruebe dos formas de responder a la comisión | Taller en parejas |
+| 11:50-12:05 | 15 | Revise la figura de líneas y pruebe su lectura | Figura para la comisión |
+| 12:05-12:10 | 5 | Pausa | |
+| 12:10-12:25 | 15 | Ensaye la presentación y conteste la pregunta sobre 2025 | Tres títulos |
+| 12:25-12:55 | 30 | Compare la generación térmica de 2024 con otro año y revise la figura con un par | Encargo individual |
+| 12:55-13:00 | 5 | Comparta dos comparaciones | Cierre |
+
+**La sesión 4 se trabaja en Google Colab**: `colab/07-visualization.ipynb`,
+con el entorno por defecto (sin GPU). Usa Matplotlib y pandas, que Colab ya
+trae, y sus datos (dos archivos CSV pequeños) vienen en el repositorio: no
+descarga nada más. El ejercicio se escribe en una celda del cuaderno y la
+celda siguiente lo revisa. La lección también funciona en Kabré y en su
+propia máquina, sin cambios.
+
+El caso sigue el enfoque del capítulo 8 de *Storytelling with Data*, de
+Cole Nussbaumer Knaflic, con datos de Costa Rica. Toda la sesión se trabaja
+en el cuaderno.
 
 Enseñanza y práctica: 480 min.
 
@@ -86,15 +103,15 @@ kernels y warps, memoria y transferencias, precisión; 15 cuadros) y la de
 poda, el sesgo de elegir con los datos de prueba, validación cruzada,
 ensayos en paralelo). Están en `slides/02-cpu.pdf`, `slides/03-gpu.pdf` y
 `slides/06-optuna.pdf` (fuente Beamer `slides/06-optuna.tex`). La sesión 4
-no tiene diapositivas: la teoría es la primera sección de cada cuaderno
-(tablas en formato largo y principios para graficar), y se enseña desde el
-cuaderno.
+no tiene diapositivas: la teoría (las seis lecciones del libro *Storytelling
+with Data*) está repartida en las secciones de su cuaderno, y se enseña
+desde ahí, con las figuras a la vista.
 
 ## Antes de las sesiones
 
 | Dónde | Preparación |
 |---|---|
-| Kabré | Cada participante clona el repositorio de la escuela en `~/HPCSchool2026` y, en `christian-asch/`, ejecuta `00-setup-kabre.ipynb` una sola vez (unos cinco minutos; instala Optuna, PyTorch para CPU, Seaborn y los paquetes de HoloViz junto al entorno `Python4HPC` del sitio, que ya tiene Numba, CuPy y JAX). Kernel: *Course (Python4HPC)*. Vea el README de este directorio. |
+| Kabré | Cada participante clona el repositorio de la escuela en `~/HPCSchool2026` y, en `christian-asch/`, ejecuta `00-setup-kabre.ipynb` una sola vez (unos cinco minutos; instala Optuna, PyTorch para CPU y los paquetes de HoloViz junto al entorno `Python4HPC` del sitio, que ya tiene Numba, CuPy y JAX). Kernel: *Course (Python4HPC)*. Vea el README de este directorio. |
 | Google Colab | Nada por adelantado. Cada lección tiene una copia en `colab/` cuya primera celda descarga el curso e instala lo que falta. |
 | Su propia máquina | Con `git` y uv instalados, clone el repositorio y ejecute `uv sync --python 3.12 --extra sessions --extra local` en `christian-asch/` (en Linux con una GPU NVIDIA, cambie `--extra local` por `--extra gpu`). Kernel: *Python 3 (ipykernel)*. Vea el README de este directorio. |
 
@@ -106,7 +123,7 @@ cada sesión:
 | 1 | `kura` | 8 | 16 GB | 3 |
 | 2 | `nukwa-l40s` o `nukwa-v100` | 4 | 16 GB | 3 |
 | 3 | `kura` (opcional: la sesión 3 se trabaja en Colab) | 4 | 8 GB | 3 |
-| 4 | `kura` | 2 | 8 GB | 3 |
+| 4 | `kura` (opcional: la sesión 4 se trabaja en Colab) | 2 | 8 GB | 3 |
 
 ## Cuando los recursos de Kabré no alcanzan
 
@@ -118,7 +135,7 @@ los mismos archivos.
 | 1 | 8 CPU por participante en `kura` | Funciona, con 2 CPU: las tablas de hilos llegan solo a 2 hilos. Muestre las salidas con 8 núcleos guardadas en los cuadernos de Kabré y los registros de referencia de un nodo exclusivo que trae `02-cpu-threads`. | Funciona; las tablas de hilos llegan hasta los núcleos de la máquina. |
 | 2 | GPU: 7 nodos L40S y 4 V100, compartidas por todas las personas cuyo trabajo cae en un nodo | Funciona en el entorno gratuito con T4; float64 es lento en una T4, como en la L40S. Un reparto razonable: participantes en parejas en Kabré y el resto en Colab. | Con una GPU NVIDIA en Linux (`--extra gpu`), todo funciona. Sin ella, `04-jax-basics` y `05-jax-autodiff` corren en la CPU y `03-gpu-concepts` no corre. |
 | 3 | poco: una sesión de Jupyter de 4 núcleos por participante (2 bastan); la lección corre ahí en la CPU, reducida | Funciona con una GPU T4 (es la plataforma principal de esta sesión). La sección 6 corre 2 procesos que comparten esa GPU. | Funciona; la sección 6 usa hasta 4 procesos. |
-| 4 | poco (1-2 CPU por participante) | Funciona. | Funciona. |
+| 4 | poco (1-2 CPU por participante) | Funciona, sin GPU (es la plataforma principal de esta sesión). | Funciona. |
 
 ## Hardware y condiciones de la entrega
 
@@ -144,7 +161,9 @@ Todo lo que se nombra aquí está en este directorio.
   varias semillas por configuración (el promedio como objetivo), o con
   validación cruzada; el arreglo de trabajos de Slurm de la sección 6 en
   Kabré.
-- Sesión 4: el conjunto de datos `large` en la sección 3 de `08-holoviz`; el
-  explorador de Panel `units/08-holoviz/supplied/explorer.py`, que también
-  se puede servir como aplicación web (el comando está al inicio del
-  archivo).
+- Sesión 4: el material opcional de `units/07-visualization/lesson.ipynb`;
+  el libro en que se basa la lección; y la unidad
+  `units/08-holoviz` (90 minutos, con su copia en `colab/08-holoviz.ipynb`):
+  figuras interactivas con hvPlot y HoloViews, millones de puntos con
+  Datashader, un explorador de Panel y figuras exportadas con su
+  procedencia.
