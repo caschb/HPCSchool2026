@@ -38,7 +38,7 @@ El material opcional incluye otros gráficos, una comparación entre fuentes de 
 
 ## Encargo
 
-Complete `thermal_figure` en el cuaderno. Elija el año de comparación, redacte el título de acción y revise la figura después de escuchar la primera lectura de otra persona. La celda siguiente llama a `course_hpc.viz_checks.check_figure` para comprobar las barras, la unidad, la presencia de título y la fuente. Cuando se publique la respuesta de referencia en `solutions/figure.py`, `uv run pytest units/07-visualization` aplicará esas mismas comprobaciones.
+Complete `thermal_figure` en el cuaderno. Elija el año de comparación, redacte el título de acción y revise la figura después de escuchar la primera lectura de otra persona. La celda siguiente llama a `course_hpc.viz_checks.check_figure` para comprobar las barras, la unidad, la presencia de título y la fuente. El [cuaderno de soluciones](solutions/lesson.ipynb) desarrolla las respuestas del taller y usa la [figura de referencia](solutions/figure.py) para comparar 2024 con 2025. Ejecute `uv run pytest units/07-visualization` para verificarla.
 
 ## Datos
 
