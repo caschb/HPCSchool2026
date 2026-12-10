@@ -1,0 +1,25 @@
+# Paquetes del entorno del día 4 (DuckDB, VSS, Lance, LanceDB, embeddings).
+# torch se instala antes, desde el índice cu126 de PyTorch (ver setup-dbs.sbatch):
+# los wheels cu130 no soportan la V100 y piden driver >= 580 (nukwa tiene 570).
+torch==2.14.1
+torchvision==0.29.*
+duckdb==2.0.*
+# Extensiones de DuckDB empaquetadas en PyPI: plan B si un nodo no tiene salida a internet.
+duckdb-extensions==2.0.*
+duckdb-extension-vss==2.0.*
+duckdb-extension-lance==2.0.*
+lancedb==0.42.*
+pylance==15.*
+pyarrow==26.*
+# embeddinggemma-2 pide sentence-transformers >= 6.1.
+sentence-transformers==6.3.*
+transformers==5.27.*
+langchain-text-splitters==1.2.*
+pypdf==7.3.*
+optuna==5.1.*
+# TF-IDF de respaldo si el modelo no está disponible.
+scikit-learn==1.10.*
+numpy==2.5.*
+pandas==3.1.*
+matplotlib==3.11.*
+ipykernel==7.4.*
