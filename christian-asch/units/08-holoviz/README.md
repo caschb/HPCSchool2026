@@ -40,3 +40,9 @@ El material opcional incluye el explorador de referencia en HTML con 30 estados 
 `supplied/analysis.py` reúne carga, análisis, unidades y procedencia. `supplied/explorer.py` es una referencia completa y una aplicación local opcional. No sustituye el trabajo de conectar los controles en el cuaderno.
 
 Antes de clase, pruebe en una sesión nueva de Colab y en JupyterLab: instalación, cambio de ambos controles, zoom con reagrupación, descarga y apertura del HTML sin kernel. La ejecución automática del código no comprueba la comunicación del navegador.
+
+## Soluciones de la sesión revisada
+
+El [cuaderno de soluciones](solutions/lesson.ipynb) desarrolla los ejercicios de selectores de región y variable de «HoloViz: de una figura a un explorador», verifica medias y conteos con pandas y agrega una comparación entre dos regiones. [solutions/explorer.py](solutions/explorer.py) contiene esa extensión reutilizable. El cuaderno funciona desde la carpeta de soluciones, la unidad o la raíz del curso, con el entorno del curso instalado. En Colab ejecute antes la preparación del curso.
+
+Este cuaderno corresponde a la revisión de la lección en la rama `holoviz-retool`; el cuaderno principal de esta rama todavía conserva la versión anterior. La solución mensual existente en `solutions/views.py` sigue siendo la práctica adicional. Las exportaciones del cuaderno resuelto se guardan en `results/holoviz-solutions/` dentro de la unidad. Las interacciones deben comprobarse en el navegador; ejecutar el código no valida la comunicación de Colab o JupyterLab.
