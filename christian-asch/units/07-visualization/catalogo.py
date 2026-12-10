@@ -264,6 +264,32 @@ def crestas(ax, runs):
     )
 
 
+def raincloud(ax, runs):
+    from scipy.stats import gaussian_kde
+
+    # Las tres capas usan las mismas observaciones; el jitter solo separa puntos.
+    rng = np.random.default_rng(17)
+    groups = sorted(runs.hilos.unique(), reverse=True)
+    for baseline, threads in enumerate(groups):
+        times = runs.loc[runs.hilos == threads, "segundos"]
+        grid = np.linspace(times.min(), times.max(), 250)
+        density = gaussian_kde(times)(grid)
+        height = 0.42 * density / density.max()
+        ax.fill_between(grid, baseline + 0.12, baseline + 0.12 + height,
+                        color=BLUE, alpha=0.55)
+        ax.boxplot(
+            [times], positions=[baseline], widths=0.14, vert=False,
+            manage_ticks=False, showfliers=False, patch_artist=True,
+            boxprops={"facecolor": "white", "edgecolor": INK},
+            medianprops={"color": RUST, "linewidth": 1.5},
+            whiskerprops={"color": INK}, capprops={"color": INK},
+        )
+        ax.scatter(times, baseline + rng.uniform(-0.32, -0.16, len(times)),
+                   s=3, alpha=0.35, color=BLUE, linewidths=0)
+    ax.set(yticks=range(len(groups)), yticklabels=groups, ylabel="Hilos",
+           xlabel="Tiempo (s)", ylim=(-0.5, len(groups) - 0.35))
+
+
 def volcan(ax):
     from scipy.stats import false_discovery_control, ttest_ind
 
@@ -510,7 +536,7 @@ PAGES = [
     ),
     (
         "Comparar distribuciones entre grupos",
-        "Compare la forma con violines y crestas, y la mediana y los percentiles con puntos e intervalos.",
+        "Compare la forma y la posición de los tiempos con violines y crestas.",
         "Tiempos simulados · 240 ejecuciones por configuración, semilla 42.",
         [
             (
@@ -532,6 +558,23 @@ PAGES = [
                 "ocho, 0,73 s. Los máximos se igualaron por grupo. Compare posiciones y colas; el "
                 "suavizado influye en los picos visibles.",
                 crestas,
+            ),
+        ],
+    ),
+    (
+        "Combinar observaciones y resúmenes",
+        "Lea las ejecuciones individuales junto a la densidad, los cuartiles o los percentiles.",
+        "Tiempos simulados · 240 ejecuciones por configuración, semilla 42.   Raincloud · Allen et al. (2019), doi:10.12688/wellcomeopenres.15191.1.",
+        [
+            (
+                "Nube de lluvia (raincloud plot)",
+                "¿Qué observaciones hay detrás de la forma y del resumen?",
+                "Cada fila muestra 240 ejecuciones: la media silueta azul representa su densidad "
+                "suavizada; la caja, la mitad central; y la raya, la mediana (0,73 s con ocho hilos). "
+                "Los bigotes usan 1,5 rangos intercuartílicos. Cada punto es una ejecución, incluidas "
+                "las que quedan fuera de los bigotes. Su separación vertical solo evita superposiciones. "
+                "Las densidades tienen el mismo alto máximo; el suavizado cambia su forma.",
+                raincloud,
             ),
             (
                 "Puntos con intervalos",
