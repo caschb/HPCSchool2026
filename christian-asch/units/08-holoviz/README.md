@@ -1,48 +1,42 @@
-# Visualización científica con HoloViz
+# HoloViz: de una figura a un explorador
 
-Construir figuras de las que se puedan tomar números: unidades y escalas de color, vistas de hvPlot/HoloViews de observaciones y de un campo numérico, agregados de Datashader verificados sobre millones de puntos, un explorador de Panel y figuras exportadas que llevan su procedencia.
+Después de preparar una figura para la comisión eléctrica, construya una herramienta que permita al lector elegir una comparación. La sesión pasa de hvPlot a controles de Panel y agregación de Datashader con observaciones meteorológicas sintéticas.
 
 | | |
 |---|---|
-| Tiempo | 90 min |
-| Hardware | Cualquier máquina con 2 GB de memoria libre; en Kabré, una sesión de Jupyter (Open OnDemand) con 1-2 núcleos. Servir Panel desde un nodo de cómputo necesita un túnel SSH o un proxy |
-| Producto final | Una figura exportada de temperatura mensual (PNG, SVG, HTML interactivo) con un registro de procedencia incrustado, y un explorador en HTML independiente |
+| Tiempo | 90 min, incluida una pausa de 5 min |
+| Requisitos | pandas y Matplotlib básicos; lectura de filtros y agregaciones de Polars |
+| Entorno | CPU; JupyterLab local con el entorno del curso o [Google Colab](../../colab/08-holoviz.ipynb) |
+| Entrega | Un explorador con dos selectores y una comparación adicional, una vista exportada y un hallazgo respaldado por un número comprobado |
 
-## Resultados de aprendizaje
+No necesita ejecutar otra unidad. El CSV de electricidad viene con el repositorio y las observaciones sintéticas se generan localmente con semilla fija. El núcleo usa 525 600 filas; los tamaños de millones de filas son opcionales. Una vez instalado el entorno, el cuaderno local no necesita conexión.
 
-- Elegir escalas y límites de color que mantengan comparables los campos que se comparan, y escalas divergentes solo para datos con signo
-- Asociar unidades físicas a las dimensiones de HoloViews para que cada eje, barra de color y cuadro emergente las muestre
-- Preparar datos agregados para una vista y verificarlos contra un cálculo independiente
-- Agregar millones de puntos con Datashader y verificar el agregado contra np.histogram2d
-- Explorar datos con una aplicación de Panel enlazada a funciones de análisis, con una alternativa estática
-- Exportar una figura con la identidad de los datos, la selección, las unidades y el software necesarios para reproducirla
+## Sesión
 
-## Requisitos previos
+| Minutos | Trabajo |
+|---|---|
+| 0–10 | Preparación, prueba de comunicación con Python y consulta de la figura eléctrica |
+| 10–25 | Observaciones horarias, medias diarias, unidades y significado de la banda |
+| 25–45 | Construir y comprobar selectores de región y variable con `pn.bind` |
+| 45–50 | Pausa |
+| 50–70 | Overplotting, agregados de Datashader y verificación con NumPy |
+| 70–85 | Extensión individual, hallazgo y prueba con otra persona |
+| 85–90 | Exportar una vista y conservar la selección y procedencia |
 
-- Lo básico de Polars: filter, group_by, agg (nota puente al inicio de la lección)
-- Lo básico de Matplotlib (imshow, plot, barras de color)
+## Preparación y comprobaciones
 
-No hace falta ningún archivo producido por otra unidad: el código inicial, los datos y los resultados de referencia están en esta carpeta.
+Abra `lesson.ipynb` desde esta carpeta con el kernel del curso. En Colab ejecute primero la preparación de la copia enlazada. La celda de interacción debe cambiar tanto la curva como el resultado numérico al mover el selector: compruébelo antes de iniciar el taller. Reinicie el kernel si acaba de instalar dependencias.
 
-## Secciones
+Los ejercicios principales se editan en celdas del cuaderno. Incluyen comprobaciones de argumentos, unidades y tablas. Las celdas iniciales funcionan, pero los selectores están incompletos deliberadamente; la comprobación del ejercicio A falla hasta corregirlo. No cargan respuestas de referencia. Para revisar el ejercicio B, cambie ambos controles y contraste el título, la unidad y un día con la tabla. La extensión y su claridad se revisan con otra persona.
 
-| Sección | Min | Nivel | Ancla en `lesson.ipynb` |
-|---|---:|---|---|
-| Principios para graficar | 10 | básico | `#plotting-principles` |
-| Vistas de hvPlot y HoloViews | 20 | básico | `#hvplot-views` |
-| Datashader: agregar y luego dibujar | 30 | básico | `#datashader` |
-| Exploración interactiva con Panel | 20 | básico | `#panel-exploration` |
-| Exportar una figura que alguien pueda reproducir | 10 | básico | `#export-and-static` |
+El ejercicio adicional `exercises/views.py` mantiene las medias mensuales por región. Verifique con `uv run pytest units/08-holoviz --target exercises`; las soluciones se publican después de la sesión.
 
-## Ejercicios
+## Exportaciones y material opcional
 
-| Ejercicio | Nivel | Sección | Archivo inicial | Respuesta de referencia |
-|---|---|---|---|---|
-| Medias mensuales por región, con unidades | mínimo | `hvplot-views` | `exercises/views.py` | `solutions/views.py` |
+El núcleo guarda `results/holoviz/vista.png`, `vista.html` y `vista.json` dentro de esta carpeta. En Colab una celda descarga los tres en un ZIP; guarde también una copia del cuaderno con sus cambios. La vista HTML conserva hover y zoom sobre los datos ya calculados.
 
-Verifique su trabajo con `uv run pytest units/08-holoviz --target exercises`. Las respuestas de referencia (`solutions/`) se agregan después de la sesión; entonces `uv run pytest units/08-holoviz` las verifica.
+El material opcional incluye el explorador de referencia en HTML con 30 estados precalculados, 5.3 millones de observaciones, campos de difusión con escala fija, metadatos incrustados y ejecución local con `panel serve`. La exportación de estados debe probarse con el kernel detenido y recorriendo todas las combinaciones. El HTML no ejecuta nuevas funciones Python ni recalcula Datashader al acercar.
 
-## Datos y resultados de referencia
+`supplied/analysis.py` reúne carga, análisis, unidades y procedencia. `supplied/explorer.py` es una referencia completa y una aplicación local opcional. No sustituye el trabajo de conectar los controles en el cuaderno.
 
-- `supplied/analysis.py` (referencia): funciones de análisis que comparten la lección, el explorador de Panel y la figura exportada (carga, resúmenes diarios, unidades, dibujo estático, procedencia)
-- `supplied/explorer.py` (referencia): explorador de Panel con controles de región y variable enlazados a analysis.daily_view; también corre con `panel serve`
+Antes de clase, pruebe en una sesión nueva de Colab y en JupyterLab: instalación, cambio de ambos controles, zoom con reagrupación, descarga y apertura del HTML sin kernel. La ejecución automática del código no comprueba la comunicación del navegador.
