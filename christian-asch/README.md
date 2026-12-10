@@ -8,7 +8,7 @@ cuadernos que incluyen teoría, práctica y un ejercicio con verificación:
 | 1. Computación intranodo, teoría y Numba (lunes 11:00-13:00) | `units/01-cpu-numba`, `units/02-cpu-threads` |
 | 2. Computación acelerada, teoría y JAX (martes 08:30-10:30) | `units/03-gpu-concepts`, `units/04-jax-basics`, `units/05-jax-autodiff` |
 | 3. Optimización de hiperparámetros con Optuna (miércoles 11:00-13:00) | `units/06-optuna` |
-| 4. Visualización científica (jueves 11:00-13:00) | `units/07-seaborn`, `units/08-holoviz` |
+| 4. Visualización: contar una historia con datos (jueves 11:00-13:00) | `units/07-visualization` |
 
 Agenda y preparación:
 [`routes/sessions/kabre-week/README.md`](routes/sessions/kabre-week/README.md).
@@ -21,6 +21,7 @@ Agenda y preparación:
 | Diapositivas de las sesiones 1 y 2 | `slides/02-cpu.pdf`, `slides/03-gpu.pdf` |
 | Introducción a JAX, después del cuaderno de CuPy | [PDF](slides/04-jax.pdf), [fuente Beamer](slides/04-jax.tex) |
 | Diapositivas de la sesión 3, optimización de hiperparámetros | [PDF](slides/06-optuna.pdf), [fuente Beamer](slides/06-optuna.tex) |
+| Para seguir después de la sesión 4: figuras interactivas y millones de puntos con HoloViz | `units/08-holoviz` |
 | Repaso de NumPy | [`docs/numpy-refresher.md`](docs/numpy-refresher.md) |
 
 Hay tres formas de ejecutar las lecciones; elija una por sesión:
@@ -96,7 +97,9 @@ Necesita una cuenta de Google y nada más.
    minuto); luego la lección corre como en Kabré.
 4. Edite los archivos de los ejercicios en el panel *Archivos*
    (`HPCSchool2026/christian-asch/units/<unidad>/exercises/`); la última
-   celda de cada cuaderno los verifica.
+   celda de cada cuaderno los verifica. En las sesiones 3 y 4 el ejercicio
+   se escribe en una celda del cuaderno y la celda siguiente lo revisa: no
+   hay archivos que editar.
 
 Diferencias con Kabré: una máquina gratuita de Colab tiene 2 CPU, así que
 las tablas de hilos llegan solo a 2 hilos, y los ensayos en paralelo de la
