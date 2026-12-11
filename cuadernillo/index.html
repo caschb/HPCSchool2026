@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuaderno de la Escuela de HPC</title>
+<meta name="claude:search" content="Cuadernillo interactivo de una escuela de computación de alto rendimiento de cinco días, organizado por día y por sesión. Cada sesión resume sus ideas clave (CPU y Numba, Arrow y Polars, GPU, JAX, PyTorch y Flax, RAPIDS, Optuna, HDF5 y formatos de modelos, MPI, visualización, DuckDB y búsqueda vectorial) junto a una visualización que el lector puede mover. Fondo blanco con bandas azul marino, como un libro de curso o un explicador interactivo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a1420);--ink:light-dark(#1f2328,#e6ebf1);--mut:light-dark(#596170,#9aa7b5);
+--line:light-dark(#dfe3e8,#22364b);--panel:light-dark(#f3f5f7,#0f1d2c);
+--navy:light-dark(#003366,#0e2f55);--blue:light-dark(#0b75bd,#4fa9ea);--red:light-dark(#be3c37,#f06a5f);
+--green:light-dark(#148c5f,#3cc28d);--yellow:light-dark(#b58a0e,#e6b938);--soft:light-dark(#c9d3de,#34475c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Fira Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0;font-weight:800}
+h1{font-size:clamp(34px,5.2vw,54px);letter-spacing:-.01em}
+h2{font-size:clamp(30px,4vw,46px)}
+h3{font-size:clamp(23px,2.6vw,31px);color:var(--navy)}
+:root[data-theme=dark] h3{color:#cfe2f5}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) h3{color:#cfe2f5}}
+p{margin:.6em 0}
+a{color:var(--blue)}
+code,pre,kbd{font-family:"Fira Code",ui-monospace,monospace;font-size:.88em}
+code{background:var(--panel);padding:.08em .32em;border-radius:4px;overflow-wrap:anywhere}
+pre{background:var(--panel);padding:12px 14px;border-radius:8px;overflow-x:auto;line-height:1.45;margin:.6em 0}
+pre code{background:none;padding:0}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.scroll{overflow-x:auto}
+
+/* portada */
+.cover{background:var(--navy);color:#fff;padding-bottom:clamp(24px,3vw,40px)}
+.cover .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,44px);align-items:center}
+.cover .kick{color:#9fd0f5;font-weight:600;margin:0 0 14px}
+.cover .lede{font-size:clamp(17px,1.5vw,19px);color:#dbe8f5;max-width:34em}
+.cover .facts{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:22px}
+.cover .facts b{display:block;font-size:clamp(28px,3vw,38px);line-height:1;color:#fff}
+.cover .facts span{color:#9fd0f5;font-size:14px}
+.hero{background:#021a33;border-radius:10px;padding:10px;position:relative}
+.hero canvas{width:100%;aspect-ratio:5/3;display:block;border-radius:6px;cursor:crosshair;touch-action:none}
+.hero .cap{color:#cfe0f0;font-size:14px;margin:8px 4px 2px}
+.hero .ctl{color:#fff}
+.hero .ctl button{background:#0b75bd;color:#fff}
+.hero .eq{position:absolute;left:22px;top:18px;color:#fff;font:500 15px "Fira Code",monospace;background:rgba(0,30,60,.7);padding:4px 8px;border-radius:5px;pointer-events:none}
+@media(max-width:860px){.cover .wrap{grid-template-columns:minmax(0,1fr)}}
+
+/* navegación */
+nav.toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.toc .scroll{display:flex;gap:4px;padding:6px max(5vw,16px);max-width:1340px;margin:0 auto;white-space:nowrap}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink);padding:10px 12px;border-radius:6px;font-weight:500;font-size:15px}
+nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel)}
+nav.toc a b{color:var(--blue)}
+@media(max-width:900px){nav.toc{position:static}}
+
+/* semana */
+.week .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+.week .d{padding:14px 12px 16px;background:var(--panel)}
+.week .d:first-child{border-radius:10px 0 0 10px}.week .d:last-child{border-radius:0 10px 10px 0}
+.week .d h4{margin:0 0 2px;font-size:20px}
+.week .d p{margin:0 0 10px;color:var(--mut);font-size:14px}
+.week .d a{display:block;text-decoration:none;color:var(--ink);font-size:14.5px;line-height:1.3;padding:7px 0 7px 10px;border-left:3px solid var(--blue);margin-top:6px}
+.week .d a.l{border-color:var(--red)}.week .d a.j{border-color:var(--yellow)}.week .d a.x{border-color:var(--green)}
+.week .d a:hover{background:var(--bg)}
+.week .key{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:14px;font-size:14px;color:var(--mut)}
+.week .key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+@media(max-width:860px){.week .wrap{grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:6px}.week .d,.week .d:first-child,.week .d:last-child{border-radius:8px}}
+
+/* días */
+.dayhead{background:var(--navy);color:#fff;padding-block:clamp(22px,3vw,40px)}
+.dayhead .wrap{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 22px}
+.dayhead p{margin:0;color:#b9d6f0;font-size:clamp(17px,1.6vw,21px)}
+
+/* sesiones */
+.ses{border-bottom:1px solid var(--line)}
+.ses header{margin-bottom:12px}
+.who{color:var(--mut);margin:0 0 6px;font-weight:500}
+.who b{color:var(--ink)}
+.cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(18px,3vw,44px);align-items:start}
+.cols.rev{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+@media(max-width:900px){.cols,.cols.rev{grid-template-columns:minmax(0,1fr)}}
+.txt ul{padding-left:1.1em;margin:.4em 0}
+.txt li{margin:.42em 0}
+.txt li::marker{color:var(--blue)}
+.q{border-left:3px solid var(--red);padding:2px 0 2px 12px;font-style:italic;color:var(--ink)}
+.mat{font-size:14.5px;color:var(--mut)}
+.mat a{white-space:nowrap}
+.viz{margin:0;background:var(--panel);border-radius:10px;padding:clamp(12px,1.6vw,18px);display:flex;flex-direction:column;gap:10px}
+.viz h4{margin:0;font-size:18px}
+.viz figcaption{font-size:14px;color:var(--mut);line-height:1.45}
+.viz svg,.viz canvas{width:100%;display:block}
+.viz+.viz{margin-top:18px}
+.vizcol{display:flex;flex-direction:column;gap:18px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:15px}
+.ctl label{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;flex:0 1 auto}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums;min-width:3.2em}
+input[type=range]{width:clamp(110px,22vw,170px);accent-color:var(--blue);height:32px}
+select{font:inherit;font-size:16px;padding:8px 10px;border-radius:6px;border:1px solid var(--soft);background:var(--bg);color:var(--ink);min-height:40px}
+button{font:inherit;font-size:15px;font-weight:600;border:0;border-radius:6px;padding:9px 14px;min-height:42px;background:var(--navy);color:#fff;cursor:pointer}
+button.alt{background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 1px var(--soft)}
+button[aria-pressed=true]{background:var(--blue);color:#fff;box-shadow:none}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px}
+.read{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+.read b{font-size:22px;font-variant-numeric:tabular-nums;display:block;line-height:1.1}
+.read .r b{color:var(--red)}.read .g b{color:var(--green)}.read .bl b{color:var(--blue)}
+.bars{display:grid;gap:7px;font-size:14.5px}
+.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:10px;align-items:center}
+.bar .t{height:22px;background:var(--line);border-radius:4px;position:relative;overflow:hidden}
+.bar .t i{position:absolute;inset:0 auto 0 0;background:var(--blue);border-radius:4px}
+.bar .t span{position:absolute;left:8px;top:1px;font-size:13.5px;font-weight:600;color:#fff;text-shadow:0 0 3px rgba(0,0,0,.45);white-space:nowrap}
+.bar.red .t i{background:var(--red)}.bar.mut .t i{background:var(--soft)}.bar.mut .t span{color:var(--ink);text-shadow:none}
+.small{font-size:14px;color:var(--mut)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+
+/* mpi */
+.loop{display:flex;flex-wrap:wrap;gap:6px;counter-reset:s}
+.loop span{background:var(--bg);padding:6px 10px;border-radius:6px;font-size:14px;transition:background .2s,color .2s}
+.loop span.on{background:var(--blue);color:#fff}
+
+/* hackatón */
+.retos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:18px}
+.reto{background:var(--panel);border-radius:10px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:6px}
+.reto .num{font-size:44px;font-weight:800;line-height:1;color:var(--blue)}
+.reto h4{margin:0;font-size:19px;line-height:1.2}
+.reto p{margin:0}
+.reto .qq{font-style:italic}
+.reto .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:8px}
+.reto .tags span{font-size:13px;background:var(--bg);padding:3px 8px;border-radius:4px}
+.reto.risk .num{color:var(--red)}
+.foot{background:var(--navy);color:#dbe8f5}
+.foot a{color:#9fd0f5}
+.foot h2{color:#fff}
+.foot table{color:#dbe8f5}.foot th,.foot td{border-color:#24507e}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}.bar{grid-template-columns:minmax(0,8em) minmax(0,1fr)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band cover">
+ <div class="wrap">
+  <div>
+   <p class="kick">Escuela de HPC de Costa Rica 2026 · CeNAT · 7 al 11 de diciembre</p>
+   <h1>La semana de la escuela, en un cuaderno</h1>
+   <p class="lede">De un núcleo a muchos nodos, de un arreglo a una base vectorial. Cada sesión trae sus ideas clave y una figura que se puede mover: cambie un parámetro y mire qué pasa.</p>
+   <div class="facts">
+    <div><b>5</b><span>días</span></div>
+    <div><b>11</b><span>sesiones, más una unidad para seguir</span></div>
+    <div><b>3</b><span>formas de correr: Kabré, Colab, su máquina</span></div>
+    <div><b>7</b><span>retos para el viernes</span></div>
+   </div>
+  </div>
+  <figure class="hero" style="margin:0">
+   <canvas id="heroCv" aria-label="Simulación de difusión de calor en una malla; arrastre para calentar"></canvas>
+   <div class="eq">C ← C + r(N+S+O+E−4C)</div>
+   <div class="ctl">
+    <label for="heroR">r <input id="heroR" type="range" min="0.02" max="0.25" step="0.01" value="0.22"><output id="heroRo">0.22</output></label>
+    <button id="heroPlay" aria-pressed="true">Pausa</button>
+    <button id="heroReset" class="alt" style="background:transparent;color:#fff;box-shadow:inset 0 0 0 1px #4d7aa8">Reiniciar</button>
+    <span id="heroStep" style="color:#9fd0f5;font-size:14px"></span>
+   </div>
+   <p class="cap">El paso de calor recorre la semana: Numba lo compila y lo paraleliza el lunes; JAX lo compila, lo agrupa en lotes y lo diferencia el martes. Arrastre sobre la malla para calentarla. Con r &gt; 0,25 el método explícito se vuelve inestable.</p>
+  </figure>
+ </div>
+</header>
+
+<nav class="toc" aria-label="Secciones"><div class="scroll">
+ <a href="#semana"><b>Semana</b></a>
+ <a href="#lunes">Lunes</a><a href="#hpc">HPC</a><a href="#cpu">CPU y Numba</a><a href="#arrow">Arrow y Polars</a>
+ <a href="#martes">Martes</a><a href="#gpu">GPU</a><a href="#jax">JAX</a><a href="#torch">PyTorch y Flax</a><a href="#rapids">RAPIDS</a>
+ <a href="#miercoles">Miércoles</a><a href="#optuna">Optuna</a><a href="#io">Scientific I/O</a><a href="#mpi">MPI</a>
+ <a href="#jueves">Jueves</a><a href="#viz">Visualización</a><a href="#holoviz">HoloViz</a><a href="#duckdb">DuckDB</a>
+ <a href="#viernes">Viernes</a><a href="#correr">Cómo correr</a>
+</div></nav>
+
+<section class="band week" id="semana">
+ <div class="wrap">
+  <div class="d"><h4>Lunes 7</h4><p>Un computador ya es paralelo</p>
+   <a class="j" href="#hpc">Introducción a HPC</a><a href="#cpu">CPU, hilos y Numba</a><a class="l" href="#arrow">Datos tabulares: Arrow y Polars</a></div>
+  <div class="d"><h4>Martes 8</h4><p>Aceleradores</p>
+   <a href="#gpu">Cómo trabaja una GPU</a><a href="#jax">JAX: jit, vmap, grad</a><a class="j" href="#torch">PyTorch y Flax</a><a class="l" href="#rapids">RAPIDS: cuDF y cuML</a></div>
+  <div class="d"><h4>Miércoles 9</h4><p>Buscar, guardar, comunicar</p>
+   <a href="#optuna">Hiperparámetros con Optuna</a><a class="l" href="#io">Scientific I/O</a><a class="j" href="#mpi">Memoria distribuida y MPI</a></div>
+  <div class="d"><h4>Jueves 10</h4><p>Mostrar y consultar</p>
+   <a href="#viz">Contar una historia con datos</a><a href="#holoviz">HoloViz (para seguir)</a><a class="l" href="#duckdb">DuckDB y búsqueda vectorial</a></div>
+  <div class="d"><h4>Viernes 11</h4><p>Hackatón de investigación</p>
+   <a class="x" href="#viernes">Siete retos con datos abiertos</a></div>
+ </div>
+ <div class="wrap key"><span><i style="background:var(--yellow)"></i>Josef Ruzicka</span><span><i style="background:var(--blue)"></i>Christian Asch</span><span><i style="background:var(--red)"></i>Luis Carlos N. Todd</span><span><i style="background:var(--green)"></i>Hackatón</span></div>
+</section>
+
+<!-- ================= LUNES ================= -->
+<section id="lunes">
+<div class="band dayhead"><div class="wrap"><h2>Lunes 7</h2><p>Un computador ya es paralelo: hay que mover menos bytes y usar todos los núcleos.</p></div></div>
+
+<article class="band ses" id="hpc"><div class="wrap">
+ <header><p class="who"><b>Josef Ruzicka</b> · diapositivas</p><h3>Introducción a la computación de alto rendimiento</h3></header>
+ <div class="cols">
+  <div class="txt">
+   <ul>
+    <li><b>HPC</b> es usar supercomputadoras en problemas demasiado grandes o lentos para un computador común. Una supercomputadora integra muchos componentes en jerarquía: clúster, rack, nodo, socket y núcleo, más red, almacenamiento, energía y enfriamiento.</li>
+    <li>Hasta cerca de 2005 bastaba esperar: la frecuencia subía. La potencia eléctrica crece con el cubo de la frecuencia, así que hoy se gana con <b>más núcleos y más nodos</b> unidos por redes rápidas. El software tiene que ser paralelo.</li>
+    <li>La computación es el tercer pilar de la ciencia junto a la teoría y el experimento, y el análisis de datos, el cuarto. Desde Richardson (1922) hasta la IBM 1620 «Matilde» (UCR, 1968) y Kabré (CNCA, 2009).</li>
+    <li><b>Escalamiento fuerte</b>: el mismo problema con más núcleos. <b>Débil</b>: el problema crece con los núcleos. Amdahl pone un techo de 1/s al fuerte; Gustafson muestra que el débil puede crecer casi con p.</li>
+   </ul>
+   <p class="q">Si el 1 % del trabajo es serial, ¿cuántos núcleos valen la pena?</p>
+   <p class="mat">Material: <a href="https://gitlab.com/CNCA_CeNAT/HPCSchool2026/-/tree/main/josef-ruzicka/slides">josef-ruzicka/slides</a></p>
+  </div>
+  <figure class="viz">
+   <h4>La parte serial decide el techo</h4>
+   <div class="ctl">
+    <label for="amS">Fracción serial s <input id="amS" type="range" min="0" max="0.25" step="0.005" value="0.05"><output id="amSo"></output></label>
+    <label for="amP">Núcleos p <input id="amP" type="range" min="0" max="10" step="1" value="6"><output id="amPo"></output></label>
+   </div>
+   <svg id="amSvg" style="height:300px" role="img" aria-label="Aceleración frente a número de núcleos"></svg>
+   <div class="read" id="amRead"></div>
+   <figcaption>Amdahl: S = 1 / (s + (1 − s)/p). Gustafson: S = p − s(p − 1). Ejes logarítmicos; la diagonal punteada es la aceleración ideal.</figcaption>
+  </figure>
+ </div>
+</div></article>
+
+<article class="band ses" id="cpu"><div class="wrap">
+ <header><p class="who"><b>Christian Asch</b> · lunes 11:00–13:00 · diapositivas y dos cuadernos</p><h3>Computación intranodo: cachés, hilos y Numba</h3></header>
+ <div class="cols">
+  <div class="txt">
+   <ul>
+    <li>Un nodo <b>kura</b> (Xeon Silver 4316): L1 de 48 KiB por núcleo a ~1 ns, L2 de 1,25 MiB a ~4 ns, L3 de 30 MiB compartida a ~20 ns, 251 GB de RAM a ~100 ns. La memoria llega en líneas de 64 B: <b>recorra el arreglo como está guardado</b> (NumPy usa orden C, por filas).</li>
+    <li><code>numba.njit</code> compila el ciclo. La primera llamada incluye la compilación: reporte aparte el <b>régimen estacionario</b>. <code>prange</code> reparte un ciclo independiente; cuidado con las condiciones de carrera y compare reducciones paralelas con una tolerancia.</li>
+    <li>Los hilos comparten la memoria de su proceso; los procesos no. Con el <b>GIL</b>, los hilos de Python puro se turnan; NumPy y Numba (<code>nogil</code>) lo liberan mientras calculan.</li>
+    <li>Un nodo kura tiene 20 núcleos y 40 CPU lógicas. <code>os.cpu_count()</code> dice 40; <code>len(os.sched_getaffinity(0))</code> dice lo que le asignaron. Dimensione los grupos de hilos a la asignación: 4 trabajadores × 4 hilos de una biblioteca = 16 hilos.</li>
+    <li>El muro de la memoria, medido en Kabré: 15 GB/s con un hilo, 65 GB/s con 20. No 300.</li>
+   </ul>
+   <p class="q">En su barrido de hilos, ¿dónde dejó de escalar, y por qué?</p>
+   <p class="mat">Material: <a href="https://gitlab.com/CNCA_CeNAT/HPCSchool2026/-/tree/main/christian-asch/units/01-cpu-numba">units/01-cpu-numba</a> · <a href="https://gitlab.com/CNCA_CeNAT/HPCSchool2026/-/tree/main/christian-asch/units/02-cpu-threads">units/02-cpu-threads</a> · <code>slides/02-cpu.pdf</code></p>
+  </div>
+  <div class="vizcol">
+   <figure class="viz">
+    <h4>Por filas o por columnas: la misma suma, distinta caché</h4>
+    <div class="ctl">
+     <span class="seg" role="group" aria-label="Orden del recorrido"><button id="mo-r" aria-pressed="true">Por filas</button><button id="mo-c" class="alt" aria-pressed="false">Por columnas</button></span>
+     <button id="mo-go" class="alt">Recorrer</button>
+    </div>
+    <canvas id="moCv" style="height:250px" aria-label="Recorrido de una matriz y su caché"></canvas>
+    <div class="read"><div class="g"><b id="moHit">0</b>aciertos</div><div class="r"><b id="moMiss">0</b>fallos de caché</div></div>
+    <figcaption>Matriz de 8 × 8 float64 guardada por filas: una línea de caché (64 B) trae una fila entera. La caché de juguete guarda 4 líneas y descarta la más vieja.</figcaption>
+   </figure>
+   <figure class="viz">
+    <h4>¿Cuántos hilos está lanzando en realidad?</h4>
+    <div class="ctl">
+     <label for="osC">Núcleos asignados <input id="osC" type="range" min="1" max="20" value="4"><output id="osCo"></output></label>
+     <label for="osW">Trabajadores <input id="osW" type="range" min="1" max="8" value="4"><output id="osWo"></output></label>
+     <label for="osT">Hilos por biblioteca <input id="osT" type="range" min="1" max="8" value="4"><output id="osTo"></output></label>
+    </div>
+    <div id="osBox"></div>
+    <figcaption>Cada cuadro es un núcleo; cada raya, un hilo que lo pide. Con más hilos que núcleos, los hilos se turnan y cada cambio cuesta tiempo y contenido de caché.</figcaption>
+   </figure>
+  </div>
+ </div>
+</div></article>
+
+<article class="band ses" id="arrow"><div class="wrap">
+ <header><p class="who"><b>Luis Carlos N. Todd</b> · día 1 · presentación y tres cuadernos</p><h3>Datos tabulares de alto rendimiento: Arrow y Polars</h3></header>
+ <div class="cols">
+  <div class="txt">
+   <ul>
+    <li>El análisis exploratorio repite un patrón: <b>pocas columnas, todas las filas, reducidas a pocos números</b>. Por eso gana el formato columnar: leer 3 de 100 columnas es ~3 % de los datos, cada línea de caché trae 8 valores útiles, y entran SIMD y compresión.</li>
+    <li>Una lista de Python guarda punteros a enteros de ~36 B dispersos; un arreglo Arrow o NumPy de int64, 8 B contiguos. Los nulos van en un bitmap de validez; los strings, como offsets más bytes.</li>
+    <li>Regla de oro: <b>evitar <code>for</code> sobre filas</b>. <code>pc.sum(arr)</code> o <code>df["x"].sum()</code> corren en C++ o Rust con SIMD e hilos. Una suma paralela es una reducción en árbol: log₂ n pasos.</li>
+    <li>Polars suma paralelismo de consulta y ejecución perezosa: el plan de <code>q.explain()</code> filtra al leer y lee solo las columnas usadas.</li>
+    <li>Arrow es un estándar en memoria (sin copias entre Polars, DuckDB, cuDF y pandas); Parquet es su par en disco. Flujo típico: Parquet o CSV → Arrow → Polars o DuckDB → Parquet.</li>
+   </ul>
+   <p class="q">¿Qué variable separa la depresión «casi perfecto»? (03-challenge)</p>
+   <p class="mat">Material: <a href="https://gitlab.com/CNCA_CeNAT/HPCSchool2026/-/tree/main/luis-carlos-n-todd/polars-pyarrow">polars-pyarrow</a>: <code>01-pyarrow</code>, <code>02-polars</code>, <code>03-challenge</code></p>
+  </div>
+  <div class="vizcol">
+   <figure class="viz">
+    <h4>La misma tabla, dos formas de ponerla en memoria</h4>
+    <div class="ctl"><label for="arQ">Consulta <select id="arQ">
+     <option value="m">promedio de math</option><option value="ml">math por lunch</option><option value="r">la fila 4 completa</option></select></label></div>
+    <canvas id="arCv" style="height:250px" aria-label="Disposición por filas y por columnas"></canvas>
+    <div class="read" id="arRead"></div>
+    <figcaption>Primeras 8 filas de <i>Students Performance in Exams</i>. Cada celda vale 8 B y cada franja es una línea de caché de 64 B; sombreadas, las líneas que hay que traer.</figcaption>
+   </figure>
+   <figure class="viz">
+    <h4>Reducción en árbol: 8 valores, 3 pasos</h4>
+    <div class="ctl"><button id="trGo">Siguiente paso</button><span class="small" id="trMsg"></span></div>
+    <svg id="trSvg" style="height:170px" role="img" aria-label="Suma en árbol de la columna math"></svg>
+   </figure>
+  </div>
+ </div>
+</div></article>
+</section>
+
+<!-- ================= MARTES ================= -->
+<section id="martes">
+<div class="band dayhead"><div class="wrap"><h2>Martes 8</h2><p>Aceleradores: miles de trabajadores lentos, y cuánto cuesta llevarles los datos.</p></div></div>
+
+<article class="band ses" id="gpu"><div class="wrap">
+ <header><p class="who"><b>Christian Asch</b> · martes 08:30–10:30 · diapositivas y cuaderno de CuPy</p><h3>Cómo ejecuta trabajo una GPU</h3></header>
+ <div class="cols">
+  <div class="txt">
+   <ul>
+    <li>CPU: pocos núcleos rápidos para terminar una tarea pronto. GPU: miles de núcleos simples para terminar muchas tareas iguales por segundo. Una L40S tiene 18 176 núcleos y 638 GB/s medidos; un nodo kura, 20 núcleos y 65 GB/s.</li>
+    <li>La GPU es un invitado: su memoria está separada y se llega por PCIe (9,9 GB/s medidos en Kabré). Un lanzamiento retorna enseguida: <b>sincronice antes de leer el reloj</b>.</li>
+    <li>Un <b>kernel</b> se escribe para un elemento y lo corren muchos hilos: elemento = bloque × tamaño de bloque + hilo. Los bloques corren en SM (80 en la V100, 142 en la L40S).</li>
+    <li>Un <b>warp</b> son 32 hilos que avanzan juntos: una rama cuesta los dos caminos. Vecinos deben leer vecinos (acceso coalescido).</li>
+    <li>float64 es 2× más lento que float32 en una V100 y 43× en una L40S (medido). La precisión también es una decisión de hardware.</li>
+   </ul>
+   <p class="q">Con su problema, ¿cuántos pasos tiene que quedarse en la GPU para que el viaje valga la pena?</p>
+   <p class="mat">Material: <a href="https://gitlab.com/CNCA_CeNAT/HPCSchool2026/-/tree/main/christian-asch/units/03-gpu-concepts">units/03-gpu-concepts</a> · <code>slides/03-gpu.pdf</code></p>
+  </div>
+  <div class="vizcol">
+   <figure class="viz">
+    <h4>¿Cuándo paga el viaje a la GPU?</h4>
+    <div class="ctl">
+     <label for="gpS">Pasos en la GPU <input id="gpS" type="range" min="0" max="3" step="0.5" value="1"><output id="gpSo"></output></label>
+     <label for="gpL">Lanzamiento <select id="gpL"><option value="5">5 µs</option><option value="10" selected>10 µs</option><option value="50">50 µs</option></select></label>
+    </div>
+    <svg id="gpSvg" style="height:300px" role="img" aria-label="Tiempo en CPU y GPU según el tamaño del arreglo"></svg>
+    <div class="read" id="gpRead"></div>
+    <figcaption>Modelo con las cifras medidas en Kabré: CPU a 65 GB/s, copia a la GPU a 9,9 GB/s (ida y vuelta, una vez), memoria del dispositivo a 638 GB/s. Cada paso lee y escribe 16 B por elemento. El costo de lanzamiento es un supuesto.</figcaption>
+   </figure>
+   <figure class="viz">
+    <h4>Malla, bloques e hilos</h4>
+    <div class="ctl"><label for="giB">Tamaño de bloque <select id="giB"><option>2</option><option selected>4</option><option>8</option></select></label><span class="small">Toque un hilo.</span></div>
+    <svg id="giSvg" style="height:150px" role="img" aria-label="Índice global de un hilo"></svg>
+    <div class="read"><div class="bl"><b id="giOut">bloque 2 × 4 + hilo 1 = 9</b>elemento que calcula</div></div>
+   </figure>
+  </div>
+ </div>
+</div></article>
+
+<article class="band ses" id="jax"><div class="wrap">
+ <header><p class="who"><b>Christian Asch</b> · martes 08:30–10:30 · dos cuadernos</p><h3>JAX: compilar, agrupar en lotes y derivar una simulación</h3></header>
+ <div class="cols">
+  <div class="txt">
+   <ul>
+    <li>El modelo: cada celda se actualiza con sus cuatro vecinas, <code>C ← C + r(N + S + O + E − 4C)</code>, con r el número de difusión. Un paso recibe un arreglo y devuelve otro: los arreglos de JAX son inmutables (<code>x.at[i].set(v)</code>).</li>
+    <li><code>jit</code> con <code>lax.fori_loop</code> compila el ciclo completo en XLA. Trazado, argumentos estáticos y recompilación cuando cambian las formas. Mida cuando el cálculo termina: <code>block_until_ready()</code>.</li>
+    <li><code>vmap</code>: una simulación por cada valor de r, sin escribir el ciclo.</li>
+    <li><code>jax.grad</code> aplica la regla de la cadena al programa y da dL/dr a través del solucionador. Verifique con diferencias finitas. El modo reverso guarda los intermedios: la memoria crece con el número de pasos.</li>
+    <li>Para mantener r en su rango válido se ajusta un parámetro sin restricciones y se transforma (reparametrización).</li>
+   </ul>
+   <p class="q">¿Qué se puede calcular en paralelo dentro de un paso? ¿Y entre pasos?</p>
+   <p class="mat">Material: <a href="https://gitlab.com/CNCA_CeNAT/HPCSchool2026/-/tree/main/christian-asch/units/04-jax-basics">units/04-jax-basics</a> · <a href="https://gitlab.com/CNCA_CeNAT/HPCSchool2026/-/tree/main/christian-asch/units/05-jax-autodiff">units/05-jax-autodiff</a> · <code>slides/04-jax.pdf</code></p>
+  </div>
+  <figure class="viz">
+   <h4>Recuperar r derivando a través de la simulación</h4>
+   <div class="ctl">
+    <button id="fiGo">Ajustar</button><button id="fiStep" class="alt">Un paso</button><button id="fiNew" class="alt">Otro r inicial</button>
+   </div>
+   <div class="two">
+    <svg id="fiProf" style="height:230px" role="img" aria-label="Perfil de temperatura simulado frente a la observación"></svg>
+    <svg id="fiLoss" style="height:230px" role="img" aria-label="Pérdida en función de r con su tangente"></svg>
+   </div>
+   <div class="read" id="fiRead"></div>
+   <figcaption>Barra 1-D de 40 celdas, 200 pasos. La observación es la simulación con un r oculto más ruido. La recta roja es la tangente que da la derivada automática (aquí en modo directo, como <code>jax.jvp</code>); al lado, la diferencia finita. El ajuste usa Adam sobre θ, con r = 0,5 · sigmoide(θ).</figcaption>
+  </figure>
+ </div>
+</div></article>
+
+<article class="band ses" id="torch"><div class="wrap">
+ <header><p class="who"><b>Josef Ruzicka</b> · martes 11:00–13:00 · diapositivas y dos cuadernos (más uno opcional)</p><h3>PyTorch y Flax: el mismo clasificador, dos bibliotecas</h3></header>
+ <div class="cols">
+  <div class="txt">
+   <ul>
+    <li>Un framework de aprendizaje profundo da lo que nadie quiere escribir a mano: tensores en la GPU, derivadas automáticas y capas listas.</li>
+    <li>Una neurona calcula σ(w·x + b). Para MNIST, una red totalmente conectada 784 → 128 → 10 llega a ~97 % de exactitud. Aprender es ajustar los pesos con descenso de gradiente.</li>
+    <li>El ciclo de entrenamiento tiene cinco pasos: predecir, calcular la pérdida, borrar los gradientes, <code>backward()</code> y actualizar.</li>
+    <li>PyTorch ejecuta cada línea al instante. Flax NNX, sobre JAX, compila el paso con <code>@nnx.jit</code>: la primera llamada compila, una forma nueva recompila.</li>
+    <li>Medir en la GPU: trabaja en diferido, así que se sincroniza y se reporta la mediana de varias épocas. Compare solo en la misma máquina. Con lotes más grandes cada época tarda menos, pero la exactitud puede bajar: hay menos actualizaciones.</li>
+   </ul>
+<pre><code># PyTorch: ejecución inmediata
+opt.zero_grad()
+loss = loss_fn(model(x), y)
+loss.backward()
+opt.step()</code></pre>
+<pre><code># Flax NNX: el paso se compila
+@nnx.jit
+def step(model, opt, x, y):
+    loss, g = nnx.value_and_grad(loss_fn)(model, x, y)
+    opt.update(model, g)</code></pre>
+   <p class="q">¿Qué cambió más el tiempo, la biblioteca o el tamaño de lote? ¿Cómo lo sabe?</p>
+   <p class="mat">Material: <a href="https://gitlab.com/CNCA_CeNAT/HPCSchool2026/-/tree/main/josef-ruzicka/units">josef-ruzicka/units</a>: <code>01-pytorch</code>, <code>02-flax</code>, <code>03-extra</code> · <code>slides/pytorch-flax.pdf</code></p>
+  </div>
+  <figure class="viz">
+   <h4>Una red pequeña aprendiendo, paso a paso</h4>
+   <div class="ctl">
+    <button id="nnGo" aria-pressed="true">Pausa</button><button id="nnReset" class="alt">Reiniciar pesos</button>
+    <label for="nnB">Lote <select id="nnB"><option>8</option><option selected>32</option><option value="240">240 (todo)</option></select></label>
+    <label for="nnLr">Tasa <select id="nnLr"><option>0.01</option><option selected>0.05</option><option>0.2</option><option>1</option></select></label>
+    <label for="nnH">Ocultas <select id="nnH"><option>3</option><option selected>12</option><option>24</option></select></label>
+   </div>
+   <div class="loop" id="nnLoop"><span>1 · predecir</span><span>2 · pérdida</span><span>3 · borrar gradientes</span><span>4 · backward</span><span>5 · actualizar</span></div>
+   <canvas id="nnCv" style="aspect-ratio:16/10" aria-label="Frontera de decisión de una red neuronal"></canvas>
+   <div class="read" id="nnRead"></div>
+   <figcaption>Red 2 → h → h → 2 con tanh y entropía cruzada, entrenada en su navegador con retropropagación escrita a mano. Datos sintéticos: dos espirales, 240 puntos. El color de fondo es la clase que la red predice en cada punto.</figcaption>
+  </figure>
+ </div>
+</div></article>
+
+<article class="band ses" id="rapids"><div class="wrap">
+ <header><p class="who"><b>Luis Carlos N. Todd</b> · día 2 · dos cuadernos en grupos de 4</p><h3>RAPIDS: cuDF y cuML en la práctica</h3></header>
+ <div class="cols">
+  <div class="txt">
+   <ul>
+    <li><b>cuDF</b>: DataFrames con la API de pandas en la GPU. <b>cuML</b>: aprendizaje automático con la API de scikit-learn. <b>Polars</b>: <code>collect(engine="gpu")</code>.</li>
+    <li>La idea central: <b>acelerar no siempre vale la pena</b>, y hay que saber cuándo. Con tablas pequeñas el viaje a la GPU cuesta más de lo que ahorra.</li>
+    <li>CRISP-DM ordena el trabajo: comprender el problema y los datos, prepararlos, modelar, evaluar y desplegar.</li>
+    <li>Parte 1, <i>Students Performance</i>: one-hot, codificación ordinal y normalización, partición train/test, kNN, regresión logística y matriz de confusión. Con vectores one-hot hay muchos empates de distancia, y el orden en la GPU decide cuáles entran entre los k vecinos.</li>
+    <li>Parte 2, depresión en universitarios con Random Forest. Cuidado con la <b>fuga de información</b>: una columna que ya contiene la respuesta.</li>
+   </ul>
+   <div class="bars" style="margin:12px 0">
+    <div class="bar red"><span>con <code>Health_condition</code></span><div class="t"><i style="width:98%"></i><span>97–99 %</span></div></div>
+    <div class="bar"><span>sin ella</span><div class="t"><i style="width:75%"></i><span>apenas sobre la línea base</span></div></div>
+    <div class="bar mut"><span>línea base</span><div class="t"><i style="width:73%"></i><span>73 %</span></div></div>
+   </div>
+   <p class="mat">Material: <a href="https://gitlab.com/CNCA_CeNAT/HPCSchool2026/-/tree/main/luis-carlos-n-todd/rapids">rapids</a>: <code>01-rapids-crisp-dm</code>, <code>02-rapids-depresion</code></p>
+  </div>
+  <figure class="viz">
+   <h4>kNN: la clase de sus k vecinos más cercanos</h4>
+   <div class="ctl">
+    <label for="knK">k <input id="knK" type="range" min="1" max="31" step="2" value="7"><output id="knKo"></output></label>
+    <label for="knN">Mezcla de clases <input id="knN" type="range" min="0.3" max="1.6" step="0.1" value="0.8"></label>
+    <span class="small">Toque o arrastre para mover la consulta.</span>
+   </div>
+   <canvas id="knCv" style="aspect-ratio:16/10;touch-action:none;cursor:crosshair" aria-label="Clasificador kNN"></canvas>
+   <div class="read" id="knRead"></div>
+   <figcaption>Datos sintéticos de dos clases. Con k pequeño la frontera sigue el ruido; con k grande se suaviza y puede perder detalle. El fondo muestra lo que predice el modelo en cada punto.</figcaption>
+  </figure>
+ </div>
+</div></article>
+</section>
+
+<!-- ================= MIÉRCOLES ================= -->
+<section id="miercoles">
+<div class="band dayhead"><div class="wrap"><h2>Miércoles 9</h2><p>Buscar sin engañarse, guardar sin perder, comunicar sin esperar.</p></div></div>
+
+<article class="band ses" id="optuna"><div class="wrap">
+ <header><p class="who"><b>Christian Asch</b> · miércoles 11:00–13:00 · diapositivas y cuaderno (Colab con T4)</p><h3>Optimización de hiperparámetros con Optuna, sin engañarse</h3></header>
+ <div class="cols">
+  <div class="txt">
+   <ul>
+    <li>Los <b>parámetros</b> los aprende el entrenamiento; los <b>hiperparámetros</b> los elige usted. Es una optimización dentro de otra: cara, con ruido y sin gradiente.</li>
+    <li>El espacio de búsqueda necesita escalas: la tasa de aprendizaje va en escala logarítmica. Con el mismo presupuesto, el azar prueba más valores de cada eje que la rejilla.</li>
+    <li><b>TPE</b> usa el historial: separa los ensayos buenos de los malos, modela cada grupo y propone donde los buenos son más probables. La <b>poda</b> detiene temprano los ensayos que van mal (<code>trial.report</code>, <code>trial.should_prune()</code>).</li>
+    <li>El máximo de mediciones con ruido es optimista. Medido con 64 ensayos al azar en CIFAR-10: con 200 imágenes de selección, 67,8 % reportada frente a 64,9 % en datos nuevos. Con 1000 imágenes, menos de un punto.</li>
+    <li>Tres conjuntos, tres trabajos: entrenar, elegir (validación o validación cruzada) y medir una sola vez (prueba). En un clúster, los ensayos se reparten con un almacenamiento compartido, por ejemplo en un arreglo de Slurm.</li>
+   </ul>
+   <p class="q">Si elige con el conjunto de prueba, ¿con qué datos se da cuenta?</p>
+   <p class="mat">Material: <a href="https://gitlab.com/CNCA_CeNAT/HPCSchool2026/-/tree/main/christian-asch/units/06-optuna">units/06-optuna</a> · <code>colab/06-optuna.ipynb</code> · <code>slides/06-optuna.pdf</code></p>
+  </div>
+  <div class="vizcol">
+   <figure class="viz">
+    <h4>Rejilla, azar y TPE con el mismo presupuesto</h4>
+    <div class="ctl">
+     <span class="seg" role="group" aria-label="Muestreador"><button id="opG" class="alt" aria-pressed="false">Rejilla</button><button id="opR" class="alt" aria-pressed="false">Azar</button><button id="opT" aria-pressed="true">TPE</button></span>
+     <label for="opN">Ensayos <select id="opN"><option>9</option><option selected>16</option><option>25</option><option>36</option></select></label>
+     <button id="opNew" class="alt">Otro sorteo</button>
+    </div>
+    <div class="two">
+     <canvas id="opCv" style="aspect-ratio:1/1;max-height:300px" aria-label="Ensayos sobre la superficie de exactitud"></canvas>
+     <svg id="opSvg" style="height:280px" role="img" aria-label="Mejor exactitud encontrada por ensayo"></svg>
+    </div>
+    <figcaption>Superficie sintética de exactitud según la tasa de aprendizaje (eje horizontal, logarítmico) y el dropout. Los números son el orden de los ensayos; el anillo, el mejor. A la derecha, el mejor valor hasta cada ensayo, promedio de 40 sorteos por muestreador.</figcaption>
+   </figure>
+   <figure class="viz">
+    <h4>Elegir el máximo es elegir la suerte</h4>
+    <div class="ctl">
+     <label for="sbM">Imágenes para elegir <select id="sbM"><option>100</option><option selected>200</option><option>1000</option><option>5000</option></select></label>
+     <label for="sbS">Diferencia real entre ensayos <select id="sbS"><option value="0.01">pequeña</option><option value="0.025" selected>media</option><option value="0.05">grande</option></select></label>
+    </div>
+    <svg id="sbSvg" style="height:250px" role="img" aria-label="Exactitud reportada frente a real según el número de ensayos"></svg>
+    <figcaption>Simulación: cada ensayo tiene una exactitud real cercana a 65 %, y se mide con ruido binomial sobre las imágenes de selección. Se elige el máximo y se compara con su valor real. Promedio de 600 sorteos.</figcaption>
+   </figure>
+  </div>
+ </div>
+</div></article>
+
+<article class="band ses" id="io"><div class="wrap">
+ <header><p class="who"><b>Luis Carlos N. Todd</b> · día 3 · presentación y cuaderno</p><h3>Scientific I/O: HDF5, compresión y formatos de modelos</h3></header>
+ <div class="cols">
+  <div class="txt">
+   <ul>
+    <li>No se puede guardar todo. LHCb: 4 TB/s salen del detector y ~10 GB/s llegan a disco. Llama 3: 466 interrupciones en 54 días con 16 384 GPU; con Adam, ~16 B por parámetro en cada checkpoint.</li>
+    <li><b>HDF5</b> es un sistema de archivos dentro de un archivo: grupos, datasets N-D con tipo, atributos y <b>chunks</b>. La forma del chunk debe parecerse a la forma de la lectura; sin chunks no hay compresión.</li>
+    <li>Filtros: <b>shuffle</b> no comprime, ordena los bytes para que gzip encuentre patrones. <b>ZFP</b> comprime con pérdida y error acotado: 5× menos espacio con error de 10⁻³ K sobre ~300 K. ¿Cuánto error tolera su ciencia?</li>
+    <li>Modelos: con <b>pickle</b> cargar es ejecutar (use <code>torch.load(..., weights_only=True)</code>). <b>safetensors</b>: encabezado JSON más bytes crudos, se lee un tensor sin tocar el resto. <b>ONNX</b>: pesos y grafo. <b>GGUF</b>: todo en un archivo, con cuantización por bloques de 32.</li>
+    <li>Lustre (MDS y OST, striping) brilla con pocos archivos grandes y sufre con millones de pequeños. En HDF5 paralelo, el I/O colectivo junta escrituras pequeñas en pocas grandes.</li>
+   </ul>
+   <p class="q">El disco importa tanto como el formato: guardar 32 MB tardó ~420 ms en /home (NFS) y 20–30 ms en /data o $TMPDIR.</p>
+   <p class="mat">Material: <a href="https://gitlab.com/CNCA_CeNAT/HPCSchool2026/-/tree/main/luis-carlos-n-todd/io">io</a>: <code>notebooks/01-scientific-io.ipynb</code>, <code>escribir_paralelo.py</code></p>
+  </div>
+  <div class="vizcol">
+   <figure class="viz">
+    <h4>Chunks: leer solo lo necesario</h4>
+    <div class="ctl">
+     <label for="chC">Chunk <select id="chC"><option value="50x50">50 × 50</option><option value="100x100">100 × 100</option><option value="250x250" selected>250 × 250</option><option value="500x500">500 × 500</option><option value="1x1000">1 × 1000 (filas)</option><option value="1000x1">1000 × 1 (columnas)</option></select></label>
+     <label for="chR">Lectura <select id="chR"><option value="b">T[:100, :100]</option><option value="r">T[500, :]</option><option value="c">T[:, 500]</option><option value="m">T[200:700, 300:400]</option></select></label>
+    </div>
+    <div class="two" style="align-items:center">
+     <canvas id="chCv" style="aspect-ratio:1/1;max-height:260px" aria-label="Chunks que toca una lectura"></canvas>
+     <div class="read" id="chRead" style="flex-direction:column"></div>
+    </div>
+    <figcaption>Dataset de 1000 × 1000 float64 (8 MB). Cada chunk se lee y se descomprime entero, así que se paga por chunk tocado.</figcaption>
+   </figure>
+   <figure class="viz">
+    <h4>Por qué funciona el shuffle</h4>
+    <div class="ctl">
+     <span class="seg" role="group" aria-label="Orden de bytes"><button id="shOff" aria-pressed="true">Sin shuffle</button><button id="shOn" class="alt" aria-pressed="false">Con shuffle</button></span>
+     <label for="shN">Ruido <select id="shN"><option value="0.001">0,001 K</option><option value="0.1" selected>0,1 K</option><option value="5">5 K</option></select></label>
+    </div>
+    <canvas id="shCv" style="height:230px" aria-label="Bytes de ocho flotantes"></canvas>
+    <div class="read" id="shRead"></div>
+    <figcaption>Ocho temperaturas vecinas (~300 K) en float64, byte por byte. Comparten signo, exponente y mantisa alta. El shuffle agrupa el byte k de todos los valores: aparecen tiras de bytes iguales que gzip comprime.</figcaption>
+   </figure>
+   <figure class="viz">
+    <h4>Cuantización por bloques: un valor atípico arruina el bloque</h4>
+    <div class="ctl">
+     <span class="seg" role="group" aria-label="Bits"><button id="quQ8" class="alt" aria-pressed="false">Q8</button><button id="quQ4" aria-pressed="true">Q4</button></span>
+     <label><input id="quOut" type="checkbox" style="width:20px;height:20px;accent-color:var(--red)"> Con un valor atípico</label>
+     <button id="quNew" class="alt">Otros pesos</button>
+    </div>
+    <svg id="quSvg" style="height:220px" role="img" aria-label="Pesos originales y cuantizados"></svg>
+    <div class="read" id="quRead"></div>
+    <figcaption>32 pesos, una escala por bloque (como Q4_0 y Q8_0 de GGUF). Gris: peso original; punto: valor tras cuantizar y volver. Las líneas tenues son los niveles disponibles.</figcaption>
+   </figure>
+   <figure class="viz">
+    <h4>HDF5 paralelo en Lustre: el I/O colectivo junta escrituras</h4>
+    <div class="ctl"><span class="seg" role="group" aria-label="Franjas"><button id="lu1" class="alt" aria-pressed="false">-c 1</button><button id="lu4" aria-pressed="true">-c 4</button><button id="lu8" class="alt" aria-pressed="false">-c 8</button></span></div>
+    <div class="bars" id="luBars"></div>
+    <figcaption>Medido en Kabré el 8 de diciembre: 8 procesos en 2 nodos escriben 1 GB en un archivo de /data, mediana de 3, GB/s. Por columnas cada proceso hace 16 384 escrituras de 8 KB; en modo independiente van una por una.</figcaption>
+   </figure>
+  </div>
+ </div>
+</div></article>
+
+<article class="band ses" id="mpi"><div class="wrap">
+ <header><p class="who"><b>Josef Ruzicka</b> · diapositivas y cuaderno de mpi4py (30 min, sin GPU)</p><h3>Memoria distribuida: procesos que se envían mensajes</h3></header>
+ <div class="cols">
+  <div class="txt">
+   <ul>
+    <li>En memoria distribuida cada nodo tiene su memoria privada: lo que es de otro viaja por la red como <b>mensaje</b>. Los clústeres dominan el Top500.</li>
+    <li>Los <b>rangos</b> de MPI son procesos, numerados de 0 a n − 1 en un comunicador (<code>MPI.COMM_WORLD</code>). SPMD: todos corren el mismo programa sobre datos distintos. <code>mpiexec -n 4 python hola.py</code>.</li>
+    <li>En mpi4py, <code>send</code>/<code>recv</code> en minúscula serializan cualquier objeto con pickle; <code>Send</code>/<code>Recv</code> en mayúscula envían arreglos de NumPy crudos, como en C.</li>
+    <li>Las no bloqueantes (<code>isend</code>, <code>irecv</code> y <code>wait</code>) permiten calcular el interior mientras viajan los bordes. Las colectivas las llaman todos los rangos.</li>
+    <li><code>Allreduce</code> es el corazón del entrenamiento con paralelismo de datos: cada GPU calcula su gradiente, se suman y todas aplican la misma actualización (PyTorch DDP con NCCL).</li>
+    <li>Metodología de Foster: particionar, comunicar, aglomerar y mapear.</li>
+   </ul>
+   <p class="q">Su anillo suma los valores en p − 1 pasos. ¿Cuántos pasos necesita un Allreduce en árbol?</p>
+   <p class="mat">Material: <a href="https://gitlab.com/CNCA_CeNAT/HPCSchool2026/-/tree/main/josef-ruzicka/units/04-mpi">units/04-mpi</a> · <code>slides/Internode_communication</code></p>
+  </div>
+  <figure class="viz">
+   <h4>Colectivas, mensaje a mensaje</h4>
+   <div class="ctl">
+    <label for="mpOp">Operación <select id="mpOp">
+     <option value="ring">Anillo (sendrecv)</option><option value="bcast">bcast</option><option value="reduce">reduce</option><option value="allreduce" selected>allreduce</option><option value="scatter">scatter</option><option value="gather">gather</option></select></label>
+    <label for="mpP">Rangos <select id="mpP"><option>4</option><option selected>8</option></select></label>
+    <button id="mpGo">Correr</button><button id="mpStep" class="alt">Un paso</button><button id="mpReset" class="alt">Reiniciar</button>
+   </div>
+   <svg id="mpSvg" style="height:330px" role="img" aria-label="Rangos de MPI intercambiando mensajes"></svg>
+   <pre><code id="mpCode"></code></pre>
+   <div class="read" id="mpRead"></div>
+   <figcaption>Cada círculo es un rango con su valor. Las colectivas en árbol terminan en log₂ p rondas; el anillo, en p − 1.</figcaption>
+  </figure>
+ </div>
+</div></article>
+</section>
+
+<!-- ================= JUEVES ================= -->
+<section id="jueves">
+<div class="band dayhead"><div class="wrap"><h2>Jueves 10</h2><p>Mostrar una idea y consultar millones de filas, o de vectores.</p></div></div>
+
+<article class="band ses" id="viz"><div class="wrap">
+ <header><p class="who"><b>Christian Asch</b> · jueves 11:00–13:00 · un cuaderno (Colab, sin GPU)</p><h3>Visualización: contar una historia con datos</h3></header>
+ <div class="cols rev">
+  <figure class="viz">
+   <h4>De la figura por defecto a la figura para la comisión</h4>
+   <div class="ctl"><span class="seg" role="group" aria-label="Etapa" id="stSeg"></span></div>
+   <svg id="stSvg" style="height:360px" role="img" aria-label="Generación renovable y demanda eléctrica de Costa Rica, 2015 a 2025"></svg>
+   <figcaption id="stCap"></figcaption>
+  </figure>
+  <div class="txt">
+   <ul>
+    <li>Una comisión revisa el plan de expansión eléctrica de Costa Rica. La generación renovable fue casi igual en 2019 y 2024 (11 217 y 11 236 GWh), pero la brecha con la demanda pasó de <b>117 a 1 555 GWh</b>. En 2024 la térmica produjo 1 331 GWh.</li>
+    <li>La <b>Gran Idea</b>: una oración con su punto de vista y lo que está en juego. Después, la figura explicativa: limpia, con un solo foco y con un título que dice el mensaje.</li>
+    <li>Quite lo que no ayuda (bordes, rejilla, leyenda lejana), rotule en el lugar, use el color solo para lo que importa. Pruebe la lectura con otra persona que solo vea la figura.</li>
+    <li>El caso sigue el capítulo 8 de <i>Storytelling with Data</i> (Cole Nussbaumer Knaflic). El catálogo del cuaderno reúne 22 tipos de gráfico con su lectura.</li>
+   </ul>
+   <p class="q">¿Qué responde su figura sobre la generación térmica de 2024 frente a otro año?</p>
+   <p class="mat">Material: <a href="https://gitlab.com/CNCA_CeNAT/HPCSchool2026/-/tree/main/christian-asch/units/07-visualization">units/07-visualization</a> · <code>catalogo.pdf</code> · datos del ICE en <code>data/costa-rica-electricity.csv</code></p>
+  </div>
+ </div>
+</div></article>
+
+<article class="band ses" id="holoviz"><div class="wrap">
+ <header><p class="who"><b>Christian Asch</b> · unidad para seguir por su cuenta, 90 min</p><h3>HoloViz: de una figura a un explorador</h3></header>
+ <div class="cols">
+  <div class="txt">
+   <ul>
+    <li><b>hvPlot</b> y <b>HoloViews</b> dan figuras interactivas desde un DataFrame; <b>Panel</b> conecta controles con <code>pn.bind</code>.</li>
+    <li>Con cientos de miles de puntos aparece el <b>overplotting</b>: los puntos se tapan y la densidad desaparece. <b>Datashader</b> agrega por píxel (cuenta, media) y pinta el agregado; verifique el agregado con NumPy.</li>
+    <li>El núcleo usa 525 600 observaciones meteorológicas sintéticas; los tamaños de millones son opcionales. Exporte la vista con su selección y su procedencia.</li>
+   </ul>
+   <p class="mat">Material: <a href="https://gitlab.com/CNCA_CeNAT/HPCSchool2026/-/tree/main/christian-asch/units/08-holoviz">units/08-holoviz</a> · <code>colab/08-holoviz.ipynb</code></p>
+  </div>
+  <figure class="viz">
+   <h4>Un millón de puntos: dibujar o agregar</h4>
+   <div class="ctl">
+    <span class="seg" role="group" aria-label="Modo"><button id="dsP" class="alt" aria-pressed="false">Puntos</button><button id="dsA" class="alt" aria-pressed="false">Transparencia</button><button id="dsG" aria-pressed="true">Agregado</button></span>
+    <label for="dsN">Puntos <select id="dsN"><option value="20000">20 000</option><option value="200000">200 000</option><option value="1000000" selected>1 000 000</option></select></label>
+   </div>
+   <canvas id="dsCv" style="aspect-ratio:16/9" aria-label="Nube de puntos o su agregado por píxel"></canvas>
+   <div class="read" id="dsRead"></div>
+   <figcaption>Datos sintéticos: tres nubes densas y un anillo tenue. Con puntos opacos el anillo se pierde; el agregado cuenta puntos por píxel y los colorea en escala logarítmica.</figcaption>
+  </figure>
+ </div>
+</div></article>
+
+<article class="band ses" id="duckdb"><div class="wrap">
+ <header><p class="who"><b>Luis Carlos N. Todd</b> · día 4 · presentación, demo y desafío</p><h3>Bases de datos de alto rendimiento y búsqueda vectorial</h3></header>
+ <div class="cols">
+  <div class="txt">
+   <ul>
+    <li>OLTP pide «el pedido 4512»; OLAP, «el promedio por mes» sobre millones de filas. Las cargas científicas suelen ser OLAP. Escalera: CSV → Parquet → DuckDB → data lake (Iceberg). Suba cuando el escalón anterior duela.</li>
+    <li><b>DuckDB</b> vive dentro del proceso y es columnar, vectorizado (lotes de 2048 valores) y paralelo. Los <b>zonemaps</b> guardan mín–máx por row group (122 880 filas) y saltan los que no pueden cumplir el filtro.</li>
+    <li>En el clúster: <code>memory_limit</code>, <code>temp_directory</code> en disco local para desbordar, y <code>threads</code> = <code>SLURM_CPUS_PER_TASK</code>.</li>
+    <li><b>Lance</b> da acceso aleatorio barato (sin row groups); la extensión <code>lance</code> trae <code>lance_vector_search</code>. <b>LanceDB</b> es una base vectorial embebida con índices persistentes.</li>
+    <li>RAG sobre los 20 planes de gobierno de 2026 (2212 páginas) con <b>embeddinggemma-2</b>: 768 dimensiones, recortables a 512, 256 o 128. Búsqueda exacta frente a HNSW (<code>M</code>, <code>ef_construction</code>, <code>ef_search</code>).</li>
+    <li>Dos recall@k: el del <b>índice</b> (HNSW frente a la búsqueda exacta) y el de <b>recuperación</b> (frente a 43 preguntas con páginas conocidas). Se optimiza el segundo: división del texto, solapamiento, metadatos en el texto y dimensión.</li>
+   </ul>
+   <div class="bars" style="margin:14px 0 6px" id="hbBars"></div>
+   <p class="small">DuckDB 2.0, 100 000 vectores sintéticos de 384 dimensiones, k = 10, máquina del instructor.</p>
+   <p class="q">¿Cuánto recall tolera su aplicación? ¿Qué pesó más: la división del texto o el índice?</p>
+   <p class="mat">Material: <a href="https://gitlab.com/CNCA_CeNAT/HPCSchool2026/-/tree/main/luis-carlos-n-todd/dbs">dbs</a>: <code>dia4_demo.ipynb</code>, <code>dia4_desafio.ipynb</code>, <code>datos/evaluacion.csv</code></p>
+  </div>
+  <div class="vizcol">
+   <figure class="viz">
+    <h4>Zonemaps: saltar row groups sin leerlos</h4>
+    <div class="ctl">
+     <label for="zmT">WHERE temp &gt; <input id="zmT" type="range" min="10" max="34" step="0.5" value="27"><output id="zmTo"></output></label>
+     <span class="seg" role="group" aria-label="Orden de los datos"><button id="zmS" aria-pressed="true">Ordenados por fecha</button><button id="zmU" class="alt" aria-pressed="false">Barajados</button></span>
+    </div>
+    <svg id="zmSvg" style="height:300px" role="img" aria-label="Rango mínimo y máximo de cada row group"></svg>
+    <div class="read" id="zmRead"></div>
+    <figcaption>Un año de temperaturas sintéticas en 12 row groups. Cada barra es el rango mín–máx que guarda el zonemap; si el máximo no supera el umbral, el grupo se salta.</figcaption>
+   </figure>
+   <figure class="viz">
+    <h4>HNSW por dentro: búsqueda voraz en un grafo</h4>
+    <div class="ctl">
+     <label for="hnE">ef_search <input id="hnE" type="range" min="10" max="80" step="2" value="10"><output id="hnEo"></output></label>
+     <label for="hnM">M <select id="hnM"><option>2</option><option selected>4</option><option>8</option></select></label>
+     <span class="small">Toque para mover la consulta.</span>
+    </div>
+    <canvas id="hnCv" style="aspect-ratio:16/10;touch-action:none;cursor:crosshair" aria-label="Grafo de vecinos y búsqueda aproximada"></canvas>
+    <div class="read" id="hnRead"></div>
+    <figcaption>Una sola capa de un grafo de mundo pequeño con 1200 vectores 2-D (HNSW agrega capas más ralas encima para llegar rápido). Azul: los 10 encontrados; anillo rojo: vecinos exactos que la búsqueda no encontró; gris oscuro: nodos cuya distancia se calculó.</figcaption>
+   </figure>
+  </div>
+ </div>
+</div></article>
+</section>
+
+<!-- ================= VIERNES ================= -->
+<section id="viernes">
+<div class="band dayhead"><div class="wrap"><h2>Viernes 11</h2><p>Hackatón de investigación: una pregunta, datos abiertos y las herramientas de la semana.</p></div></div>
+<div class="band"><div class="wrap">
+ <p style="max-width:62em">Siete propuestas para quien llegue sin proyecto propio. Cada hoja trae la pregunta, los datos y cómo bajarlos, qué tener en la primera hora y antes del almuerzo, metas para la tarde, qué significa terminar y las trampas conocidas. Corren en cualquier máquina con Python; una GPU ayuda en los retos 5 y 6. Los comandos de descarga se probaron el 8 de diciembre.</p>
+ <div class="retos" id="retos"></div>
+ <p class="mat" style="margin-top:16px">Hojas en <a href="https://gitlab.com/CNCA_CeNAT/HPCSchool2026/-/tree/main/challenge">challenge/</a> (<code>reto.pdf</code> en cada carpeta). La descarga del reto 1 tarda cerca de hora y media: conviene bajar el recorte una vez y repartirlo.</p>
+</div></div>
+</section>
+
+<footer class="band foot" id="correr"><div class="wrap">
+ <h2>Cómo correr el material</h2>
+ <p style="max-width:60em">Todo está en un repositorio: <a href="https://gitlab.com/CNCA_CeNAT/HPCSchool2026">gitlab.com/CNCA_CeNAT/HPCSchool2026</a>. Cada sesión funciona de tres formas; elija una por sesión.</p>
+ <div class="scroll"><table class="stack">
+  <thead><tr><th>Dónde</th><th>Úsela cuando</th><th>Preparación</th></tr></thead>
+  <tbody>
+   <tr><td><b>Kabré</b> (Open OnDemand)</td><td>tiene cuenta; es la única opción con trabajos de Slurm y HDF5 paralelo</td><td><code>git clone</code> en <code>~/HPCSchool2026</code>; el cuaderno <code>00-setup-kabre.ipynb</code> de cada carpeta registra su kernel. GPU: colas <code>nukwa-l40s</code> o <code>nukwa-v100</code>; CPU: <code>kura</code>.</td></tr>
+   <tr><td><b>Google Colab</b></td><td>no consigue sesión en Kabré o no quiere instalar nada</td><td>Suba el cuaderno de la carpeta <code>colab/</code> (o el de la sesión), elija GPU T4 si la pide y ejecute la primera celda.</td></tr>
+   <tr><td><b>Su máquina</b></td><td>quiere seguir después de la escuela</td><td>Con <code>git</code> y <code>uv</code>: <code>uv sync --python 3.12 --extra sessions --extra local</code> (o <code>--extra gpu</code> con una NVIDIA en Linux), luego <code>uv run jupyter lab</code>.</td></tr>
+  </tbody>
+ </table></div>
+ <p class="small" style="color:#9fd0f5;margin-top:18px">Las cifras medidas de este cuaderno vienen de las diapositivas y los README de cada sesión, con su máquina. Las figuras interactivas usan modelos y datos sintéticos, salvo donde se indica.</p>
+</div></footer>
+
+<script src="js/base.js"></script>
+<script src="js/lunes.js"></script>
+<script src="js/martes.js"></script>
+<script src="js/miercoles.js"></script>
+<script src="js/jueves.js"></script>
+</body>
+</html>
