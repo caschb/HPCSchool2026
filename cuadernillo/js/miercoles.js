@@ -362,7 +362,7 @@
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     svg.innerHTML = s;
     const done = ri >= rounds.length;
-    const final = op === 'scatter' ? 'cada rango tiene su elemento' : op === 'gather' ? 'rango 0 tiene: [' + (vals[0] || []).join(', ') + ']' : op === 'bcast' ? 'todos tienen el valor de la raíz' : op === 'reduce' ? 'la suma está en el rango 0' : 'todos tienen la suma';
+    const final = !done ? '' : op === 'scatter' ? 'cada rango tiene su elemento' : op === 'gather' ? 'rango 0 tiene: [' + (Array.isArray(vals[0]) ? vals[0] : [vals[0]]).join(', ') + ']' : op === 'bcast' ? 'todos tienen el valor de la raíz' : op === 'reduce' ? 'la suma está en el rango 0' : 'todos tienen la suma';
     $('mpRead').innerHTML = `<div><b>${Math.min(ri, rounds.length)} de ${rounds.length}</b>rondas</div><div><b>${total}</b>mensajes en total</div>` + (done ? `<div class="g"><b>listo</b>${final}</div>` : '');
   }
   function stepRound(then) {
